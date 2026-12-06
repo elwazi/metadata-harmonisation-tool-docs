@@ -3,18 +3,18 @@ title: "Step 5: Download Results"
 description: Export the mapping table, the transformed dataset, the audit log, and a Python script that applies your mappings to your full dataset on your own computer.
 ---
 
-import { Steps, Tabs, TabItem, Code } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem, Code, Aside } from '@astrojs/starlight/components';
 import { REPO_URL } from '../../../site.mjs';
 
 This is the last of the five steps. By now you have reviewed your study's variables in [Step 4: Map Studies](../map-studies/). On this page you take the results out of the tool as files that you can open in Excel, R, Python or any other program.
 
-There are four things you can download:
+There are four things you can download. The third, the transform script, is **coming in a later version** and is not in the tool yet:
 
 | Download | Button | File you get | Contains participant data? |
 |---|---|---|---|
 | Mapping table | **Download CSV** | `<study>_mapping_results.csv` | No. Variable names and your decisions only |
 | Transformed data | **Download ZIP** | `<study>_transformed.zip` | **Yes.** Rows from your example data, before and after conversion |
-| Transform script | **Download script** | `transform_<study>.py` | No. Your mappings only |
+| Transform script (coming in a later version) | **Download script** | `transform_<study>.py` | No. Your mappings only |
 | Audit trail | **Download audit log** | `mapping_audit.jsonl` | No rows of data. Variable names, decisions, notes and operator names |
 
 In the file names, `<study>` stands for the name you gave the study in Step 2. For a study called `CH_SIB` the files are `CH_SIB_mapping_results.csv`, `CH_SIB_transformed.zip` and `transform_CH_SIB.py`.
@@ -57,11 +57,11 @@ In the file names, `<study>` stands for the name you gave the study in Step 2. F
 
    **You should see**
 
-   The dashed box disappears. In its place there is one card for each study you ticked, with the study's name at the top and three lines under it:
+   The dashed box disappears. In its place there is one card for each study you ticked, with the study's name at the top and these lines under it:
 
    - **Mapping table**, with a **Download CSV** button
    - **Transformed data**, with a **Download ZIP** button
-   - **Transform script**, marked **Beta** and *New: tell us what breaks*, with a **Download script** button
+   - **Transform script**, marked **Beta** and *New: tell us what breaks*, with a **Download script** button. This line is coming in a later version. If your card has only the first two lines, your version does not have it yet
 
    Under the cards there is a panel called **About transformed exports**. If any mapping has ever been saved, there is also a card called **Audit trail**.
 
@@ -239,6 +239,10 @@ A shortened, made-up example of one line:
 The audit log holds no rows of participant data, but it does hold variable names, your notes and operator names. If you delete a study in Upload Studies, its audit entries are deleted with it, so download the log first if you need to keep it.
 
 ## The transform script (Download script)
+
+<Aside type="caution" title="Coming in a later version">
+The **Download script** button is not in the released tool yet. If the card for your study shows only **Download CSV** and **Download ZIP**, your version does not have it, and nothing is wrong with your installation. This section describes how the script will work once it is released. Until then, use **Download ZIP** for the transformed example data.
+</Aside>
 
 **What it is.** A small Python program, `transform_<study>.py`, that applies the same mappings and transformations to a data file on your own computer. Use it when you have the **full dataset** and it is too big or too sensitive to upload. Your full data never goes through the tool.
 
