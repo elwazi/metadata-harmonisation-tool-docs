@@ -40,7 +40,7 @@
   html[data-has-sidebar] .header { padding-inline-end: var(--sl-nav-pad-x); }
 }
 /* Wide screens: leave a column on the left for the list of stops (see Banner.astro). */
-:root { --mht-rail-width: 14rem; }
+:root { --mht-rail-width: 15rem; }
 @media (min-width: 72em) {
   /* Stops, text and "On this page" sit together as one centred block with fixed
      gaps between them. Any spare width goes to the outer edges (--mht-side),

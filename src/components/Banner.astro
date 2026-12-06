@@ -10,10 +10,15 @@ const current = stops.findIndex((s) => s.slug === id);
 
 {!isHome && (
   <nav class="tracker" aria-label="Where you are in the guide">
+    <p class="rail-title">The guide, in order</p>
     <ol>
       {stops.map((s, i) => (
         <li class:list={{ current: i === current, done: current > -1 && i < current }}>
-          <a href={`${base}/${s.slug}/`} aria-current={i === current ? 'step' : undefined}>{s.short}</a>
+          <a href={`${base}/${s.slug}/`} aria-current={i === current ? 'step' : undefined}>
+            <span class="mark" aria-hidden="true">{s.mark}</span>
+            <span class="short">{s.short}</span>
+            <span class="name">{s.short.replace(/^\d+\s/, '')}</span>
+          </a>
         </li>
       ))}
     </ol>
@@ -73,7 +78,10 @@ const current = stops.findIndex((s) => s.slug === id);
     font-weight: 600;
   }
 
-  /* Wide screens: the stops run down the left side instead of across the top. */
+  .mark, .name, .rail-title { display: none; }
+
+  /* Wide screens: the stops run down the left side as the same red line
+     with round marks that the home page uses. */
   @media (min-width: 72em) {
     .tracker {
       position: fixed;
@@ -82,26 +90,85 @@ const current = stops.findIndex((s) => s.slug === id);
       inset-inline-start: var(--mht-side, 0px);
       width: var(--mht-rail-width);
       margin: 0;
-      padding: 2rem 1rem 2rem 1.5rem;
+      padding: 2.5rem 1rem 2rem 1.5rem;
       border-bottom: 0;
       overflow-x: visible;
       overflow-y: auto;
     }
+    .rail-title {
+      display: block;
+      margin: 0 0 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sl-color-gray-3);
+    }
     ol {
-      flex-direction: column;
-      align-items: flex-start;
+      display: block;
       margin: 0;
       width: auto;
       min-width: 0;
+      max-width: none;
     }
     li {
-      flex-direction: column;
-      align-items: flex-start;
+      display: block;
+      position: relative;
+      padding-bottom: 1.1rem;
+      white-space: normal;
     }
-    li + li::before {
+    li:last-child { padding-bottom: 0; }
+    li + li::before { content: none; }
+    /* The line from one stop down to the next: red once you have passed it. */
+    li:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: calc(1.125rem - 1px);
+      top: 2.25rem;
+      bottom: 0;
       width: 2px;
-      height: 1.25rem;
-      margin: 0.3rem 0 0.3rem 1.25rem;
+      background: var(--mht-line-quiet);
     }
+    li.done:not(:last-child)::after { background: var(--sl-color-accent); }
+    a,
+    li.done a,
+    li.current a {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      font-size: 1.05rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--sl-color-gray-2);
+    }
+    .short { display: none; }
+    .name { display: block; }
+    .mark {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 2px solid var(--mht-line-quiet);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--sl-color-gray-3);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    li.done .mark { border-color: var(--sl-color-accent); color: var(--sl-color-accent); }
+    li.current .mark {
+      border-color: var(--sl-color-accent);
+      background: var(--sl-color-accent);
+      color: #fff;
+      box-shadow: 0 0 0 4px var(--sl-color-accent-low);
+    }
+    li.current a { font-weight: 700; color: var(--sl-color-white); }
+    a:hover .name { color: var(--sl-color-text-accent); text-decoration: underline; }
+    a:hover .mark { border-color: var(--sl-color-accent); }
   }
 </style>
