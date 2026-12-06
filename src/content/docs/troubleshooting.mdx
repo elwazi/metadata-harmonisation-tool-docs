@@ -1,0 +1,346 @@
+---
+title: Troubleshooting
+description: Problems you may meet when installing or using the Metadata Harmonisation Tool, listed by what you see on screen, with the cause and the fix for each.
+---
+
+import { Tabs, TabItem, Code } from '@astrojs/starlight/components';
+import { REPO_URL, APP_URL } from '../../site.mjs';
+
+This page is organised by symptom: find the heading that matches what you see. Each entry says what you see, why it happens, and what to do.
+
+All commands are typed in a terminal, from inside the folder where you installed the tool (called `mht` in [Install and run](../install/)).
+
+## First, three checks that solve most problems
+
+1. **Is Docker Desktop running?** Open it and wait until it says it is running. The tool cannot start without it.
+2. **Is the tool running?** Look at the terminal window where you typed `docker compose -f docker-compose.hub.yml up`. If it shows your prompt and no longer prints lines, the tool has stopped. Run that command again.
+3. **Has the tool finished starting?** Wait for this line in the terminal: `[ollama-entrypoint] models ready — serving.`
+
+### How to read the tool's log
+
+Several entries below ask you to look at the log. A *log* is the running list of messages a program writes about what it is doing. The tool has three parts, and each has its own log:
+
+| Part | What it does | Command to see its log |
+|---|---|---|
+| `backend` | Does the work: reads your files, saves mappings, talks to the AI | `docker compose -f docker-compose.hub.yml logs backend` |
+| `ollama` | Runs the AI models on your computer | `docker compose -f docker-compose.hub.yml logs ollama` |
+| `frontend` | Serves the pages you see in the browser | `docker compose -f docker-compose.hub.yml logs frontend` |
+
+Run the command in a second terminal window, inside your `mht` folder. The newest messages are at the bottom.
+
+## Installing and starting
+
+### "Cannot connect to the Docker daemon"
+
+**What you see.** A `docker` command answers with `Cannot connect to the Docker daemon`. On Windows the message may mention a pipe.
+
+**Why.** Docker Desktop is installed but not running. The *daemon* is the part of Docker that works in the background.
+
+**What to do.** Open Docker Desktop, wait until it says it is running, and run the command again.
+
+### "no configuration file provided: not found"
+
+**What you see.** That message after a `docker compose` command.
+
+**Why.** Docker looks for `docker-compose.hub.yml` in the folder you are in, and it is not there. You are in a different folder, or the download of the file did not finish.
+
+**What to do.** Go into your `mht` folder with `cd`. List its contents with `dir` (Windows) or `ls` (Mac, Linux) and check that `docker-compose.hub.yml` is there. If it is not, download it again as in [Install and run](../install/#part-2-download-and-start-the-tool).
+
+### The download stops halfway
+
+**What you see.** `docker compose -f docker-compose.hub.yml pull` stops with a network error, or the progress bars stop moving for a long time.
+
+**Why.** The first download is several GB. Any interruption in the connection can stop it.
+
+**What to do.** Run the same command again. It skips everything that already finished and carries on with the rest.
+
+### Port already in use
+
+**What you see.** When you start the tool, a message that a port "is already allocated" or "already in use", mentioning `8080` or `8000`.
+
+**Why.** A *port* is a numbered door through which a program receives network traffic. The tool needs ports 8080 and 8000, and another program already has one of them. Most often that is a second copy of this tool: an earlier start that was not stopped, or a copy built from the source code in another folder.
+
+**What to do.**
+
+1. Stop the copy you know about. In your `mht` folder run:
+
+   ```sh
+   docker compose -f docker-compose.hub.yml down
+   ```
+
+2. If you also have a copy built from source, go to its folder and run `docker compose down` there. The two ways of running the tool use the same ports and cannot run together.
+3. Start the tool again.
+4. If the message comes back, a different program is using the port. Open Docker Desktop and look at the **Containers** list for anything else that is running. If nothing is, restart the computer, which closes whatever held the port.
+
+### The terminal stays on "pulling chat model" for a long time
+
+**What you see.** After `up`, the lines stop at `[ollama-entrypoint] pulling chat model: llama3.2:3b` or `pulling embedding model: nomic-embed-text`.
+
+**Why.** On the first start the tool downloads its two AI models, several GB in total. It prints little while it does so.
+
+**What to do.** Wait. On a slow connection this can take well over 10 minutes. It happens once: the models are kept and not downloaded again.
+
+### The browser cannot open the page
+
+**What you see.** At <a href={APP_URL}>{APP_URL}</a> the browser says "This site can't be reached", "Unable to connect" or similar.
+
+**Why.** One of these:
+
+- The tool is not running, or has not finished starting.
+- The address is mistyped. It must start with `http://`, not `https://`, and end with `:8080`.
+- You are trying from a different computer. By default the tool can be opened only on the computer it runs on.
+
+**What to do.**
+
+1. Look at the tool's terminal. If it shows your prompt, start the tool again. If it is still printing start-up lines, wait for `models ready — serving.`
+2. Copy the address from this page and paste it into the browser's address bar.
+3. If you are on another computer: this is the intended behaviour. See [Who can reach the tool](../data-and-backups/#who-can-reach-the-tool).
+
+### The page shows "Invalid host header"
+
+**What you see.** The words `Invalid host header`, or pages that load but show no data.
+
+**Why.** The tool only answers requests addressed to `localhost`, `127.0.0.1` or `::1`. You reached it under another name or address, for example the computer's network name. This is a protection against malicious websites.
+
+**What to do.** Use <a href={APP_URL}>{APP_URL}</a>. If you have opened the tool to your network on purpose, list the names people will use in `MHT_ALLOWED_HOSTS`, as described in [Your data and backups](../data-and-backups/#opening-the-tool-to-other-computers-on-purpose).
+
+## The AI connection
+
+### The tool says "AI not connected yet"
+
+**What you see.** On the **Initialise** page, a box that reads: *AI not connected yet. Open AI Configuration in the sidebar and click Test Connection — this step is required to link the model before you can run.* The **Run Recommendation Engine** button cannot be used.
+
+**Why.** The tool does not assume the AI is there. The connection has to be tested successfully before Initialise can run. The other common cause, right after the first start, is that the AI models are still downloading.
+
+**What to do.**
+
+1. In the terminal, check that `[ollama-entrypoint] models ready — serving.` has appeared. If not, wait. To look only at the AI part's messages, run `docker compose -f docker-compose.hub.yml logs ollama`.
+2. In the menu on the left of the tool, open **AI Configuration**. The provider should be **Ollama (Local)** unless you chose another.
+3. Click **Test Connection**. The panel reminds you: *Required: click Test Connection to link the model before running Initialise.*
+4. You should get a result for the **Chat model** and one for the **Embedding model**. When both succeed, go back to **Initialise**.
+
+If the page shows *Reconnecting to your AI provider…*, the tool is repeating the test by itself. Give it a few seconds.
+
+### Test Connection fails
+
+**What you see.** After **Test Connection**, one of these messages for the chat model, the embedding model, or both:
+
+| Message | Why | What to do |
+|---|---|---|
+| *Could not reach the AI service. Check that it is running and the address is right.* | The AI part is not running or is still starting, or the **Base URL** is wrong | With the bundled Ollama, wait for `models ready — serving.` and test again. With your own server, check the address in **Base URL** |
+| *The AI service did not answer in time. Try again, or raise the timeout.* | The model is slow to respond. The first request after a start is the slowest, because the model has to be loaded into memory | Try again. If it keeps happening, raise **Timeout (seconds)** in the AI Configuration panel |
+| *The AI service could not find that model or address. Check the model name.* | The name in the **Model** box does not exist on that provider | Pick a model from the list, or correct the name |
+| *The AI service rejected the API key. Check the key and try again.* | Hosted providers only: the key is wrong, expired or lacks permission | Paste the key again. Keys are not saved by the tool, so you have to enter it again after reloading the page |
+| *The AI service is limiting requests. Wait a moment and try again.* | Hosted providers only: you have sent too many requests in a short time | Wait a minute and try again |
+| *The AI service returned an error. Check the provider, address, model and key.* | Anything else | Check each field in the panel. Then look at the backend log |
+
+**A note on Anthropic.** Anthropic has no embedding models. If you choose Anthropic for the chat model, choose a different provider for the embedding model.
+
+## Uploading files
+
+### My file is rejected
+
+The message under the upload box tells you which rule the file broke. Find it in this table.
+
+| Message | Why | What to do |
+|---|---|---|
+| *File must be UTF-8 encoded* (codebook) or *Variables file must be UTF-8 encoded* (study) | The file was saved in another text encoding. This is common when a CSV is saved from Excel with the plain "CSV" option | In Excel choose **Save As** and the file type **CSV UTF-8**. Then upload the new file |
+| *Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.* | The file is not a CSV at all (for example an Excel `.xlsx` file renamed to `.csv`), or it has no header row | Open the file in Excel and save it as **CSV UTF-8**. Check that the first row holds the column names |
+| *Codebook is missing required column: 'description'* (or `'variable_name'`, or both) | The codebook must have a column named exactly `variable_name` and one named exactly `description` | Rename the columns in your file. Capital letters and spaces count: `Variable Name` and `Variable_Name` are not accepted |
+| The same message with *(found 'Variable Name' — names must match exactly, including capitalisation)* | The tool found a column that is nearly right and is showing you what it found | Rename that column to the exact name in the message |
+| *Study variables file is missing required column: 'variable_name'* | The study's variables file must have a column named exactly `variable_name` | Rename the column that holds your variable names |
+| *File exceeds 10 MB limit* or *Variables file exceeds 10 MB limit* | A codebook or a variables file may be at most 10 MB. These files list variables, not data, so a file this big is usually the wrong file | Check that you did not pick the data file. The data file belongs in the **Example Data CSV** box |
+| *Example data file exceeds 100 MB limit* | The example data may be at most 100 MB | Upload a sample of rows, not the whole dataset. A few hundred rows are enough for the AI to see what the values look like. Use the [transform script](../steps/download-results/#run-the-script-on-your-full-dataset) for the full dataset |
+| *PDF exceeds 50 MB limit* | The context document may be at most 50 MB | Use a smaller PDF: keep the two or three most informative documents |
+| *Uploaded file is not a valid PDF (bad magic bytes)* | The file's name ends in `.pdf` but its content is not a PDF, for example a Word file that was renamed | Open the document in its own program and use **Save as PDF** or **Print to PDF** |
+| *Study title is empty after sanitisation* | The study name contained only characters the tool removes. Study names keep letters, digits, spaces, hyphens and underscores. Spaces become underscores | Type a name made of letters and digits, for example `ACE_Uganda` |
+
+Messages that are **not** errors:
+
+- *Recommended column missing: dType* (or `Unit`, `Categories`, `Unit Example`). The codebook was accepted. These columns are optional. Add them if you have the information.
+- *Duplicate variable_name entries: ...* or *Duplicate description entries: ...* The file was accepted, but two rows share a name or a description. Check that this is what you intend. Two codebook variables with the same description are hard for the AI to tell apart.
+
+The full rules for each file are on [Prepare your files](../prepare-files/).
+
+### My REDCap data dictionary does not upload
+
+**Why.** A REDCap export uses different column names from the ones the tool needs.
+
+**What to do.** Rename two columns and it will upload: the *Variable / Field Name* column becomes `variable_name`, and the *Field Label* column becomes `description`. See [Prepare your files](../prepare-files/).
+
+## Initialise
+
+### Initialise is slow
+
+**What you see.** After **Run Recommendation Engine**, the progress stays on `Generating variable descriptions...` or `Generating embeddings...` for many minutes.
+
+**Why.** The AI runs on your own computer. For each variable with no description it reads the context and writes one, and without a graphics card that takes time. Three things make it slower: many variables without descriptions, a large context PDF, and too little free memory.
+
+**What to do.**
+
+- Let it run. A long wait with no error message is normal on a laptop.
+- Close other large programs. The tool needs about 8 GB of free memory.
+- Keep the context PDF small. Prefer the two or three most informative documents over everything you have.
+- Fill in the `description` column of your study variables file where you can. The AI only writes descriptions that are missing.
+- Do not reload the page or click away during a run.
+
+### Initialise stops with an error
+
+**What you see.** A red line in the progress list, and at the end: *Recommendation engine failed — see the error above for details.*
+
+| Line | Why | What to do |
+|---|---|---|
+| *PDF conversion failed. The study will continue without its context document.* | The tool could not read the text in the context PDF, for example because it is a scan made of images | This does not stop the run. For better descriptions, replace the PDF with one that contains real text, then run again with **Force re-run** |
+| *Description generation failed.* followed by a reason | The chat model could not be used. The reason is one of the messages in the [Test Connection table](#test-connection-fails) | Fix the cause named in the reason, press **Test Connection**, then run again |
+| *Embedding failed.* followed by a reason | The same, for the embedding model | The same |
+| *Recommendation generation failed. Check the server log for details.* | An unexpected error while comparing variables | Look at the backend log (see [How to read the tool's log](#how-to-read-the-tools-log)) |
+| *PID/Date recommendation failed. Check the AI connection and the server log.* | The step that suggests which column holds the patient ID and the date failed | Press **Test Connection**, then run again. If it fails again, look at the backend log |
+
+If the tool ran out of memory, the AI part may have been stopped by Docker. Look at `docker compose -f docker-compose.hub.yml logs ollama`, close other programs, and start the tool again.
+
+### "All studies are already initialised"
+
+**What you see.** *All studies are already initialised — recommendations have already been generated. Check "Force re-run" above if you want to regenerate them, or head to Map Studies to continue.*
+
+**Why.** The tool does not repeat work it has already done.
+
+**What to do.** Nothing, if you only wanted to carry on: go to **Map Studies**. If you changed the prompt or the AI model and want new suggestions, tick **Force re-run (overwrite existing results)** and run again.
+
+## Mapping and downloading
+
+### A download button is grey
+
+**Why.** The tool has nothing to put in that file yet. The text under the button gives the reason.
+
+| Text | What to do |
+|---|---|
+| *No results yet — map at least one variable in Map Studies first.* | Save at least one mapping in [Map Studies](../steps/map-studies/) |
+| *No variables marked "Successfully mapped" yet — nothing to transform.* | Mark at least one variable as **Successfully mapped** |
+| *Metadata-only study (no example_data.csv) — use "Download CSV" instead.* | The study was uploaded with no example data, so there is nothing to transform. Use **Download CSV**, or upload the study again with an example data file |
+
+### The Audit trail card is missing
+
+**Why.** The card appears only when at least one mapping has been saved, and the tool checks this when the page opens.
+
+**What to do.** Save a mapping in **Map Studies**, then reload the **Download Results** page.
+
+### The transformed file has empty cells
+
+**Why.** A cell is left empty when its value could not be converted: a value that is not in your lookup table, or text where a number was expected. An empty cell in the input also stays empty.
+
+**What to do.** Open `validation_report.txt` in the ZIP. It gives the number of errors for each variable. Go back to **Map Studies**, use **Reopen for edit** on that variable, correct the transformation, and check it with **Preview** before you save.
+
+### "Something went wrong. Check the server log."
+
+**What you see.** That sentence in red, after an action.
+
+**Why.** The tool met an error it did not expect. It shows no detail on the page on purpose, because the detail could include file contents.
+
+**What to do.** Look at the backend log (see [How to read the tool's log](#how-to-read-the-tools-log)). Find the line near the bottom that contains `500 on`. It names the action that failed and the kind of error. Include that line if you [ask for help](#how-to-ask-for-help).
+
+### The transform script stops with a message
+
+The script that you run on your own full dataset has its own table of messages. See [When the script stops with a message](../steps/download-results/#when-the-script-stops-with-a-message).
+
+## Files, disk and permissions
+
+### Permission errors on Linux
+
+**What you see.** On Linux, one of these: you cannot edit, copy or delete files in `harmonisation-data`; or the backend log shows errors about writing to its folders; or the log contains `warning: could not change the owner`.
+
+**Why.** Every file on Linux has an owner. The tool's working part starts with full rights only long enough to make sure it can write to its data folders, then carries on as an ordinary user.
+
+- If the `harmonisation-data` folder already existed and belonged to you, it keeps its owner and the tool runs as you.
+- If Docker created the folder, the folder is handed to the tool's own user, which has the number 10001. On your computer those files then show as owned by `10001`, and you cannot change them without administrator rights.
+
+**What to do.**
+
+- To take ownership of the files so that you can edit, copy or delete them, run this once in your `mht` folder. It asks for your password:
+
+  ```sh
+  sudo chown -R $(id -u):$(id -g) ./harmonisation-data
+  ```
+
+- If the log shows `warning: could not change the owner`, the folder is on a drive that refuses ownership changes. Some network drives do this. Move your `mht` folder to a local disk. If it must stay where it is, make the folders writable for everyone, and consider what that means for the privacy of the data on a shared drive.
+- If neither helps, [open an issue](#how-to-ask-for-help) and include what `docker compose -f docker-compose.hub.yml logs backend` says.
+
+### I ran out of disk space
+
+**What you see.** A download or a start fails with a message that contains "no space left on device", or Docker Desktop warns that its disk is full.
+
+**Why.** The tool's parts are several GB and the AI models are several GB more. Each update downloads new versions, and the old ones stay on disk until you remove them.
+
+**What to do.**
+
+1. See what Docker is using:
+
+   ```sh
+   docker system df
+   ```
+
+2. Remove old versions that are no longer used by anything:
+
+   ```sh
+   docker image prune
+   ```
+
+   Docker asks for confirmation. This removes only leftover images, never your work.
+
+3. Check the size of your own data. The `harmonisation-data` folder grows with the example data and PDFs you upload. The `harmonisation-backups` folder grows with every backup, and so do any `harmonisation-data.before-restore-<date>` folders left by a restore. Move old backups to other storage.
+4. In Docker Desktop, the settings under **Resources** show how much disk space Docker may use.
+
+Do not free space by deleting the `harmonisation-data` folder. That is your work.
+
+### My studies have disappeared
+
+**Why.** The tool reads its data from the `harmonisation-data` folder next to the compose file in the folder where you ran `up`. The usual causes are:
+
+- You started the tool from a different folder, so it created a new, empty `harmonisation-data` there.
+- Someone clicked **Clear Workspace** on the Initialise page.
+- You switched between the download-and-run installation and a copy built from source. They are separate and each has its own data folder.
+
+**What to do.** Stop the tool. Find the folder that holds your original `harmonisation-data` (search your computer for that name). Start the tool from that folder. If the data really was cleared, restore a backup: see [Restore from a backup](../data-and-backups/#restore-from-a-backup).
+
+### After an update the tool behaves strangely
+
+**What to do.**
+
+1. Reload the page in your browser with <kbd>Ctrl</kbd> + <kbd>F5</kbd> (Windows, Linux) or <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> (Mac), so that it does not use old saved pages.
+2. Check that you downloaded a fresh `docker-compose.hub.yml` as part of the update. See [Updating to the newest version](../install/#updating-to-the-newest-version).
+3. If the new version has a fault, you can go back to the one before: see [Going back to an older version](../data-and-backups/#going-back-to-an-older-version).
+
+### The guided tour does not appear, or I want it again
+
+**Why.** The tour plays by itself only the first time you open each page in a given browser.
+
+**What to do.** Click the **Take a tour** link at the top of the page.
+
+## How to ask for help
+
+If this page did not solve the problem, open an *issue* on GitHub. An issue is a public message to the people who maintain the tool. You need a free GitHub account.
+
+Go to the <a href={`${REPO_URL}/issues`}>issues page</a>. Look through the existing issues first, in case someone has reported the same thing. If not, click **New issue**.
+
+### What to include
+
+- **What you were doing**, step by step, and on which page of the tool.
+- **What you expected** to happen, and **what happened** in its place.
+- **The exact text of any message**, copied, not retyped from memory.
+- **Your system:** Windows, macOS or Linux, and its version. The amount of memory if the problem is about speed.
+- **The tool's version.** The <a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>change log</a> lists the versions. If you do not know yours, give the date you last updated.
+- **Which AI provider** you use: the bundled Ollama, or another.
+- **The relevant lines of the log**, after you have read them (see below).
+
+### Never paste participant data
+
+Issues are public. Anyone on the internet can read them, and they are copied by search engines.
+
+- Do not attach your study files, example data, context PDFs, downloaded ZIPs or backups.
+- Do not paste rows of data, real participant identifiers, or screenshots that show them.
+- Read log lines and error details before you paste them. The tool keeps data out of its logs by design, but the transform script's `--debug` output and its report files can quote values from your data.
+- Do not paste API keys or tokens.
+- If the problem needs an example file to reproduce, make a small invented one, or use the files from the [worked example](../worked-example/).
+
+### Security problems do not go in a public issue
+
+If you have found a way that someone could read, change or delete another person's data, or any other security weakness, **do not open a public issue**. A public description tells everyone how to use the weakness before it is fixed. Follow the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>, which explains how to report it privately.

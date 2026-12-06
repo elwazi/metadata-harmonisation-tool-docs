@@ -1,0 +1,130 @@
+---
+import { stops } from '../roadmap.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="roadmap not-content">
+  <div class="intro">
+    <h1>From nothing installed to a harmonised dataset.</h1>
+    <p>
+      Follow the red line. Each stop is one page, and each page tells you what to do, what you
+      should see, and what to do if it goes wrong. The tool runs on your own computer, so your
+      data never leaves it.
+    </p>
+    <div class="actions">
+      <a class="start" href={`${base}/${stops[0].slug}/`}>Start at the first stop</a>
+      <span>About 30 minutes to install, mostly waiting</span>
+    </div>
+    <p class="aside">
+      Want to try it before using your own data? The
+      <a href={`${base}/worked-example/`}>worked example</a> runs all five steps on sample files.
+    </p>
+  </div>
+
+  <ol class="path">
+    {stops.map((s, i) => (
+      <li class:list={{ first: i === 0, last: i === stops.length - 1 }}>
+        <span class="mark" aria-hidden="true">{s.mark}</span>
+        <a href={`${base}/${s.slug}/`}>{s.title}</a>
+        <p>{s.summary}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .roadmap {
+    display: grid;
+    gap: 3rem;
+    padding-block: 1.5rem 3rem;
+  }
+  @media (min-width: 60em) {
+    .roadmap { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 6rem; padding-block: 3rem 4rem; }
+    .intro { padding-top: 2rem; }
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--sl-color-white);
+  }
+  .intro p {
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--sl-color-gray-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+    font-size: 0.95rem;
+    color: var(--sl-color-gray-3);
+  }
+  .start {
+    padding: 0.85rem 1.6rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .start:hover { background: var(--sl-color-accent-high); }
+  .intro .aside { font-size: 1rem; }
+  .aside a { color: var(--sl-color-text-accent); }
+
+  .path {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .path li {
+    position: relative;
+    padding: 0 0 1.75rem 3.5rem;
+  }
+  .path li.last { padding-bottom: 0; }
+  /* The red line between one stop and the next. */
+  .path li:not(.last)::after {
+    content: '';
+    position: absolute;
+    left: calc(1.125rem - 1px);
+    top: 2.25rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--sl-color-accent);
+  }
+  .mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--sl-color-accent);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--sl-color-accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .first .mark { background: var(--sl-color-accent); color: #fff; }
+  .last .mark { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+  .path a {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 2.25rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .path a:hover { color: var(--sl-color-text-accent); text-decoration: underline; }
+  .path p {
+    margin: 0.15rem 0 0;
+    font-size: 0.97rem;
+    color: var(--sl-color-gray-3);
+  }
+</style>

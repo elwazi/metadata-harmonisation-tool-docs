@@ -1,0 +1,25 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { stops } from '../roadmap.mjs';
+
+const { id } = Astro.locals.starlightRoute;
+const isHome = id === '' || id === 'index';
+const position = stops.findIndex((s) => s.slug === id);
+---
+
+{/* The home page draws its own heading inside the roadmap. */}
+{!isHome && (
+  <>
+    {position >= 0 && <p class="stop-count">Stop {position + 1} of {stops.length}</p>}
+    <Default />
+  </>
+)}
+
+<style>
+  .stop-count {
+    margin: 0 0 0.35rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+</style>

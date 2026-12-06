@@ -1,0 +1,325 @@
+---
+title: "Step 2: Upload Studies"
+description: Add each study you want to map, with its list of variables and, if you have them, example data and a context document that help the AI.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+This is the second of the tool's five steps. Here you add each **study**: one dataset, from one project, whose variables you want to map onto your codebook. A **variable** is one thing recorded for each participant, such as age or weight; in a data table it is one column.
+
+You add studies one at a time. For each study you give a name and one required file, and you can add two optional files that help the AI.
+
+**What you need before you start**
+
+- A codebook already uploaded. See [Step 1: Upload Codebook](../upload-codebook/).
+- For each study, a **study variables file**: a CSV that lists the study's variable names, one per row, in a column called `variable_name`. A CSV is a plain text file that holds a table. [Prepare your files](../../prepare-files/#file-2-the-study-variables-file) shows how to make it.
+- Optionally, for each study: an example data CSV and one context document as a PDF.
+
+**How long it takes.** About a minute for each study.
+
+## Open the page
+
+In the menu on the left side of the tool, click **Upload Studies**.
+
+<div class="see">
+
+**You should see**
+
+A page with the heading **Upload Studies** and, under it, the line "Add each study dataset that needs to be mapped to the codebook."
+
+The first time you open the page, a short guided tour starts. Click through it or close it. You can start it again with the **Take a tour** link at the top right.
+
+</div>
+
+## What is on the page
+
+The page has two parts.
+
+**On the left: the Add New Study form.** From top to bottom:
+
+| Control | Needed? | What it is for |
+|---|---|---|
+| **Study name** box, showing the faint hint "e.g. cohort_2024" | Required | The name this study has everywhere else in the tool |
+| A dashed box that says "Drop CSV or click · required" and, under it, "Study Variables CSV · max 10 MB" | Required | The list of this study's variable names |
+| A dashed box that says **Example Data CSV** and "optional · max 100 MB" | Optional | A few rows of the study's actual data |
+| A dashed box that says **Context Document PDF** and "optional · max 50 MB · larger = slower" | Optional | One document that describes the study |
+| The **Add Study** button | | Sends the form. It is faded and cannot be clicked until the study has a name and a variables file |
+
+If you hold the mouse pointer over any of the three dashed boxes for a moment, a fuller explanation of what belongs there appears beside it.
+
+**On the right: the Uploaded Studies list.** The heading **Uploaded Studies** has a small number beside it, which is how many studies the tool holds. Before you add any, the number is 0 and the area shows two empty dashed boxes, the first of which says:
+
+```
+Studies you add will appear here
+```
+
+## The three files, and why the optional ones help
+
+**Study Variables CSV (required).** The list of the variables that exist in this study's dataset. It needs a `variable_name` column. A `description` column is optional. If descriptions are missing, the AI writes them in the next step, [Initialise](../initialise/). A small example:
+
+```csv
+variable_name,description
+patient_id,Patient Identifier
+visit_date,Visit Date (YYYY-MM-DD)
+sex,Sex (M/F)
+```
+
+**Example Data CSV (optional).** A CSV holding a few real, or realistic, rows of this study's data. Its column names must be the same as the `variable_name` values in the variables file. For the study above:
+
+```csv
+patient_id,visit_date,sex
+UG0001,2024-08-21,M
+UG0002,2024-09-12,M
+```
+
+*Why it helps.* A variable name and a short description do not always say enough. When the AI can see that `sex` holds `M` and `F`, or that a column holds values such as `172.9`, it understands the variable better, and its suggested matches improve.
+
+**Context Document PDF (optional).** One PDF that describes the study. A PDF is the common document format with a name ending in `.pdf`. Good choices are the study protocol, the case report forms (CRFs, the forms the data was collected on), or a data dictionary (a document that lists and explains the variables). Consent forms rarely help.
+
+*Why it helps.* The AI reads this document to write descriptions for variables that have none. A variable called `q14b` with no description is close to impossible to match. With the form that shows question 14b, the AI can describe it properly.
+
+Two limits to know about the PDF:
+
+- **Only one PDF per study.** To use several documents, merge them into one PDF first.
+- **The bigger the PDF, the longer Initialise takes.** Choose the two or three most informative documents, not everything you have.
+
+If every variable already has a good description, you can leave both optional boxes empty.
+
+<Aside type="caution">
+The example data file can contain participant data. The tool keeps all files on your own computer. Whether real participant rows may be loaded into any tool is still a question for your study's data rules. If in doubt, use realistic made-up rows.
+</Aside>
+
+## Add a study
+
+<Steps>
+
+1. Type a name for the study
+
+   Click in the **Study name** box and type a short name that you will recognise, for example `ACE_Uganda`.
+
+   Rules for the name:
+
+   - Use letters, digits, hyphens (`-`) and underscores (`_`).
+   - **Spaces are turned into underscores.** `Uganda 2024` is saved as `Uganda_2024`.
+   - **Other characters are removed.** `Kenya (pilot).v2` is saved as `Kenya_pilotv2`, because the brackets and the full stop are dropped.
+   - **Give every study a different name.** See [Using a name that already exists](#using-a-name-that-already-exists) for what happens if you do not.
+
+   The name is used on every later page and in the names of the result files you download, so choose one you are happy to keep.
+
+2. Choose the Study Variables CSV
+
+   Use either way:
+
+   - **Drag and drop.** Drag the file from its folder onto the first dashed box, the one that says "Drop CSV or click · required", and let go.
+   - **Browse.** Click the dashed box. A file window opens, showing files that end in `.csv`. Click your file, then click **Open**.
+
+   <div class="see">
+
+   **You should see**
+
+   The text in the dashed box is replaced by the name of your file, in colour, with its size under it, for example:
+
+   ```
+   dataset_variables.csv
+   1 KB
+   ```
+
+   The **Add Study** button is no longer faded, as long as you have also typed a name.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   If you chose the wrong file, click the box again and choose the right one. The new file replaces the old one in the box.
+
+   </div>
+
+3. Add the Example Data CSV, if you have one
+
+   Drag the file onto the box labelled **Example Data CSV**, or click the box and choose it. The box then shows the file's name and size, as in the step before.
+
+   Skip this step if you have no example data.
+
+4. Add the Context Document PDF, if you have one
+
+   Drag the file onto the box labelled **Context Document PDF**, or click the box and choose it. The file window for this box shows files that end in `.pdf`.
+
+   Skip this step if you have no document.
+
+5. Click Add Study
+
+   While the files are being sent and checked, the button reads **Uploading…** and cannot be clicked. A large example data file or PDF can take several seconds.
+
+   <div class="see">
+
+   **You should see**
+
+   - The form on the left empties: the **Study name** box is blank and the three dashed boxes show their starting text again. This is how the page tells you the upload worked. There is no separate "success" message.
+   - On the right, a new card appears for the study, and the number beside **Uploaded Studies** goes up by one.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   A red box appears just above the **Add Study** button, holding the reason. The form keeps what you entered, so you can fix the one thing that is wrong and click **Add Study** again. The messages are:
+
+   - `Study variables file is missing required column: 'variable_name'`. The first row of the variables file does not contain a column with exactly that name. If the tool finds a near miss, it says so, for example `(found 'Variable Name' — names must match exactly, including capitalisation)`. Rename the column in the file. This message also appears if you chose the study's data table in place of its list of variables.
+   - `Variables file must be UTF-8 encoded`. UTF-8 is the way the letters in the file are stored. Save the file again as CSV UTF-8; see [How to save a file as CSV UTF-8](../../prepare-files/#how-to-save-a-file-as-csv-utf-8).
+   - `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` The variables file is not a plain text table, for example an Excel workbook renamed to end in `.csv`.
+   - `Variables file exceeds 10 MB limit`. The variables file is too big. Check that it is the list of variable names and not the dataset itself.
+   - `Example data file exceeds 100 MB limit`. Keep only the first few hundred rows of the example data.
+   - `PDF exceeds 50 MB limit`. Use a smaller document, or fewer documents merged together.
+   - `Uploaded file is not a valid PDF (bad magic bytes)`. The file in the PDF box is not really a PDF, for example a Word document renamed to end in `.pdf`. "Magic bytes" are the first few characters of a file, which say what kind of file it is. Export the document as a PDF from the program that made it.
+   - `Study title is empty after sanitisation`. The name contained no letters or digits, for example `???`, so nothing was left after the tool removed the characters it does not allow. Type a name made of letters and digits.
+
+   **One thing to know about the last three file messages.** The tool checks and saves the variables file first, then the example data, then the PDF. If the message is about the example data or the PDF, the study may already have been created with its variables file. Look at the list on the right. If the study's card is there without the **Example data** or **Context PDF** tag you expected, fix the file and click **Add Study** again with the same name and all the files. The study is filled in, and no second copy is made.
+
+   </div>
+
+6. Check the study's card
+
+   Find the new card in the **Uploaded Studies** list and read it. See the next section for what each part means.
+
+   Check that the number of variables is what you expect. It is the number of rows in your variables file, not counting the header row. If it is 1 or 2 when you expected dozens, you probably uploaded the wrong file.
+
+</Steps>
+
+## Reading the Uploaded Studies list
+
+Each study has one card. A card for the sample study from the [worked example](../../worked-example/) reads like this:
+
+```
+ACE_Uganda                        Uploaded
+14 variables
+Example data   Context PDF        (bin icon)
+```
+
+| Part of the card | What it tells you |
+|---|---|
+| The name, top left | The study's name as the tool saved it, with spaces turned into underscores |
+| The status tag, top right | How far this study has come. See the table below |
+| "14 variables" | The number of rows in the study's variables file |
+| **Example data** tag | Shown only if the study has an example data file |
+| **Context PDF** tag | Shown only if the study has a context document |
+| The red bin icon, bottom right | Deletes the study. See [Deleting a study](#deleting-a-study) |
+
+The status tag changes as you work through the later steps:
+
+| Status | Meaning |
+|---|---|
+| **Uploaded** | The files are in the tool. The [Initialise](../initialise/) step has not been run for this study yet |
+| **Initialised** | Initialise has been run, so the tool has suggestions ready. You have not mapped any variables yet |
+| **Mapping** | You have decided on some variables on the [Map Studies](../map-studies/) page, and others are still to do |
+| **Complete** | No variable in this study is still marked "To do" |
+
+A study you have just added always says **Uploaded**.
+
+## Uploading several studies
+
+There is no limit on the number of studies. Repeat the steps in [Add a study](#add-a-study) for each one: type the next name, choose its files, click **Add Study**. Each study gets its own card, and the number beside **Uploaded Studies** counts them.
+
+Each study has its own variables file, its own optional example data and its own optional PDF. Files are not shared between studies. If two studies used the same protocol, upload the same PDF with each of them.
+
+You can come back to this page and add more studies at any time, including after you have started mapping the first ones.
+
+## Duplicate variable names
+
+If the same name appears more than once in the `variable_name` column of a variables file, the study **is still accepted**. The tool treats this as a warning, not an error.
+
+Be aware that **this page does not show that warning.** The upload looks the same as any other successful one. The only sign on the card is the variable count, which includes the repeated rows.
+
+Capital letters and spaces at the ends are ignored in the comparison, so `Age` and `age` count as the same name.
+
+**What to do.** Check for repeats before you upload. In Excel, select the `variable_name` column, then use **Home**, **Conditional Formatting**, **Highlight Cells Rules**, **Duplicate Values**. Repeats are highlighted. A dataset cannot have two columns with the same name, so a repeat usually means a copy-and-paste slip or a row that belongs to another form.
+
+## Using a name that already exists
+
+The tool does not warn you if you add a study under a name that is already in the list. It treats the new upload as an update of the existing study:
+
+- The variables file is **replaced** by the new one.
+- An example data file or PDF you include replaces the old one.
+- An example data file or PDF you do **not** include is left as it was.
+- No second card appears, and mapping work already done for that study is not removed.
+
+This is useful for fixing a study you have just uploaded, for example to add a PDF you forgot. It is risky once you have started mapping, because the list of variables can change underneath the mappings you already made. To start a study again cleanly, [delete it](#deleting-a-study) first, then add it again.
+
+## Deleting a study
+
+<Steps>
+
+1. Click the bin icon
+
+   On the card of the study you want to remove, click the red bin icon at the bottom right. Nothing is deleted yet.
+
+   <div class="see">
+
+   **You should see**
+
+   A box opens in the middle of the screen. For a study called `ACE_Uganda` with 14 variables it reads:
+
+   ```
+   Delete "ACE_Uganda"?
+
+   This permanently deletes the uploaded files, 14 variables, and any
+   mapping progress for "ACE_Uganda". This cannot be undone.
+   ```
+
+   Under the text are two buttons: **Cancel** and a red **Yes, delete study**.
+
+   </div>
+
+2. Read the name in the box
+
+   Make sure the name in the box is the study you mean to remove.
+
+3. Click Yes, delete study, or Cancel
+
+   - **Cancel** closes the box and changes nothing.
+   - **Yes, delete study** removes the study.
+
+   <div class="see">
+
+   **You should see**
+
+   After **Yes, delete study**, the card disappears from the list and the number beside **Uploaded Studies** goes down by one.
+
+   </div>
+
+</Steps>
+
+Deleting a study removes all of these, permanently:
+
+- its variables file, its example data file and its context PDF, as stored inside the tool;
+- every suggestion the tool made for it;
+- every mapping decision you made for it;
+- its results file.
+
+The original files on your computer, the ones you uploaded from, are not touched. Other studies and the codebook are not affected.
+
+<Aside type="caution">
+There is no undo and no recycle bin. If the study has mapping work you might want later, download its results first on the [Download Results](../download-results/) page, or make a backup as described in [Your data and backups](../../data-and-backups/).
+</Aside>
+
+## Common questions
+
+**Can I change a study's name after uploading?** No. Delete the study and add it again under the new name. Mapping work done under the old name is lost, so do this before you start mapping.
+
+**Can I add the example data or the PDF later?** Yes. Add the study again under exactly the same name, with the variables file and the extra file. See [Using a name that already exists](#using-a-name-that-already-exists). Then run [Initialise](../initialise/) again for that study, so that the AI uses the new file.
+
+**The name on the card is not what I typed.** Spaces were turned into underscores and characters other than letters, digits, hyphens and underscores were removed. The name on the card is the one the tool uses from here on.
+
+**My example data file's columns do not match the variable names. Why was there no error?** The tool does not check the example data file's columns when you upload it. Example values are simply not found for variables whose names do not match. Compare the two files yourself.
+
+**Where are the files kept?** In the `harmonisation-data` folder on your own computer. See [Your data and backups](../../data-and-backups/).
+
+More problems and fixes are in [Troubleshooting](../../troubleshooting/).
+
+## What to do next
+
+You are finished here when every study you want to map has a card in the **Uploaded Studies** list, each with the status **Uploaded** and the number of variables you expect.
+
+Next, let the tool read your files and prepare its suggestions: [Step 3: Initialise](../initialise/).

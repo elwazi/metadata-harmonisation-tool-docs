@@ -1,0 +1,32 @@
+---
+import { more } from '../roadmap.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { id } = Astro.locals.starlightRoute;
+---
+
+<nav class="header-links" aria-label="Look things up">
+  {more.map((m) => (
+    <a href={`${base}/${m.slug}/`} aria-current={id === m.slug ? 'page' : undefined}>{m.title}</a>
+  ))}
+</nav>
+
+<style>
+  .header-links {
+    display: flex;
+    gap: 1.5rem;
+    white-space: nowrap;
+  }
+  a {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  a:hover,
+  a[aria-current='page'] {
+    color: var(--sl-color-text-accent);
+  }
+  @media (max-width: 72em) {
+    .header-links { display: none; }
+  }
+</style>

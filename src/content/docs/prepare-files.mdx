@@ -1,0 +1,365 @@
+---
+title: Prepare your files
+description: Get your codebook, your study variable lists and the two optional files into the shape the Metadata Harmonisation Tool accepts, before you open it.
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+Read this page **before** you open the tool. Getting the files into the right shape is the part that takes new users the longest, and it is easy to do in advance with a spreadsheet program such as Excel.
+
+**How long it takes.** About 10 minutes if your lists are already in a spreadsheet. Longer if you have to write descriptions for your variables.
+
+## The words used on this page
+
+A few words come up again and again. Each one is explained here once. There is a fuller list in the [glossary](../glossary/).
+
+- **Variable.** One thing that was measured or recorded for each participant in a study. In a data table, each variable is one column. `age`, `sex` and `weight_kg` are variables.
+- **Study.** One dataset, collected by one project, with its own set of variables and its own way of naming them.
+- **Codebook** (the tool also calls it the **target codebook**). The one shared list of standard variables that you want every study to end up using. It is the list you map *to*.
+- **Study variables file.** The list of the variables that exist in one study. It is the list you map *from*. You need one of these for each study.
+- **Mapping.** Deciding that a variable in a study means the same thing as a variable in the codebook. For example, deciding that the study's `age` is the codebook's `age_enrolment`.
+- **CSV.** Short for "comma-separated values". A plain text file that holds a table. Each line of the file is one row of the table, and commas separate the columns. Every spreadsheet program can open and save CSV files. The file name ends in `.csv`.
+- **Header row.** The first line of a CSV file. It holds the names of the columns, not data.
+- **UTF-8.** A standard way of storing letters in a file, so that accented letters and symbols (é, ü, µ, °) are read back correctly. The tool only accepts CSV files saved as UTF-8. You choose it when you save the file; how to do that is shown [below](#how-to-save-a-file-as-csv-utf-8).
+- **PDF.** The common document format with a file name ending in `.pdf`, used for study protocols and forms.
+
+## What you are making
+
+You need two kinds of file. Two more are optional.
+
+| File | How many | Needed? | Where it is uploaded |
+|---|---|---|---|
+| Target codebook (CSV) | One | Required | Step 1, the **Upload Codebook** page |
+| Study variables file (CSV) | One for each study | Required | Step 2, the **Upload Studies** page |
+| Example data (CSV) | At most one for each study | Optional | Step 2, the **Upload Studies** page |
+| Context document (PDF) | At most one for each study | Optional | Step 2, the **Upload Studies** page |
+
+### A tiny example of a codebook
+
+Opened in a text editor, a codebook with three standard variables looks like this:
+
+```csv
+variable_name,description
+age_enrolment,Age of the participant in years at enrolment
+sex,Biological sex of the participant
+weight,Body weight in kilograms
+```
+
+The first line is the header row. It says the file has two columns, called `variable_name` and `description`. Each line after it is one standard variable.
+
+Opened in Excel, the same file looks like a table with two columns and four rows:
+
+| variable_name | description |
+|---|---|
+| age_enrolment | Age of the participant in years at enrolment |
+| sex | Biological sex of the participant |
+| weight | Body weight in kilograms |
+
+### A tiny example of a study variables file
+
+A study that recorded the same three things, under its own names, would have this file:
+
+```csv
+variable_name,description
+age,Age in years
+gender,Sex (M/F)
+weight_kg,Weight in kilograms
+```
+
+The tool's job is to help you connect `age` to `age_enrolment`, `gender` to `sex`, and `weight_kg` to `weight`.
+
+<Aside type="note">
+These files list the *names* of the variables, one per row. They do not hold participant data. Only the optional example data file holds actual values.
+</Aside>
+
+## Rules for every CSV file
+
+These four rules apply to the codebook, the study variables file and the example data file.
+
+1. **Save the file as CSV, encoded as UTF-8.** An Excel workbook (`.xlsx`) is not accepted. A CSV saved in an older encoding is rejected with the message `File must be UTF-8 encoded`.
+2. **The first row must be the header row.** No title line, no blank line and no notes above it.
+3. **Column names must match exactly as written on this page, including capital letters.** `variable_name` is correct. `Variable_Name`, `Variable Name` and `variable name` are all rejected. `dType` has a capital T. `Unit`, `Categories` and `Unit Example` start with capitals, and `Unit Example` has a space, not an underscore.
+4. **The separator between columns can be a comma, a semicolon or a tab.** The tool works out which one your file uses. This matters because Excel in many European and African language settings saves "CSV" files with semicolons. You do not need to change them.
+
+Extra columns are allowed. The tool ignores columns it does not know. The order of the columns does not matter.
+
+## How to save a file as CSV UTF-8
+
+<Tabs syncKey="sheet">
+  <TabItem label="Excel (Windows)">
+    1. Open your list in Excel.
+    2. Click **File**, then **Save As**.
+    3. Choose the folder to save in, and type a file name.
+    4. Click the **Save as type** box under the file name. In the list, choose **CSV UTF-8 (Comma delimited) (\*.csv)**. Do not choose the plain "CSV (Comma delimited)" entry further down; that one is not UTF-8.
+    5. Click **Save**. If Excel warns that some features may be lost, click **Yes** or **Keep Current Format**. A CSV holds only the text of one sheet; colours, formulas and other sheets are not saved.
+  </TabItem>
+  <TabItem label="Excel (Mac)">
+    1. Open your list in Excel.
+    2. Click **File**, then **Save As…**
+    3. Type a file name.
+    4. Click the **File Format** box. Choose **CSV UTF-8 (Comma-delimited) (.csv)**.
+    5. Click **Save**.
+  </TabItem>
+  <TabItem label="LibreOffice Calc">
+    1. Click **File**, then **Save As…**
+    2. In **Save as type**, choose **Text CSV (.csv)**. Tick **Edit filter settings**, then click **Save**, then **Use Text CSV Format!**
+    3. In the box that opens, set **Character set** to **Unicode (UTF-8)** and click **OK**.
+  </TabItem>
+  <TabItem label="Google Sheets">
+    Click **File**, then **Download**, then **Comma-separated values (.csv)**. Google Sheets always saves in UTF-8.
+  </TabItem>
+</Tabs>
+
+<div class="see">
+
+**You should see**
+
+A file whose name ends in `.csv` in the folder you chose. If you open it in a plain text editor (Notepad on Windows, TextEdit on a Mac), you see your header row on the first line and one row of your list on each line after it, with commas or semicolons between the values.
+
+</div>
+
+<div class="wrong">
+
+**If this goes wrong**
+
+- *You cannot see the `.csv` ending.* Windows hides file endings by default. In File Explorer click **View**, then **Show**, then **File name extensions**.
+- *The file has only one sheet's worth of data.* A CSV holds one sheet. If your workbook has several sheets, click the sheet you want first, then save.
+
+</div>
+
+## File 1: the target codebook
+
+The codebook is the list of standard variables that every study is mapped to. You upload one codebook, on the [Upload Codebook](../steps/upload-codebook/) page.
+
+### Columns
+
+| Column name | Status | What it holds | Example value |
+|---|---|---|---|
+| `variable_name` | **Required** | The standard variable's name | `age_enrolment` |
+| `description` | **Required** | A plain-language description of what it measures | `Age of the participant in years at enrolment` |
+| `dType` | Optional | The data type: `float` (a number with decimals), `integer` (a whole number), `string` (text) or `boolean` (true or false). Other values are accepted but get default handling | `integer` |
+| `Unit` | Optional | The unit or format the values use | `years` |
+| `Categories` | Optional | The allowed values, for a variable that takes one of a fixed set of answers | `Male, Female` |
+| `Unit Example` | Optional | One example value in that unit | `62` |
+
+**What "required" means.** If `variable_name` or `description` is not in the header row, the upload is rejected and nothing is saved.
+
+**What "optional" means.** You can leave an optional column out of the file completely. The upload still succeeds. For each one you leave out, the tool shows a note such as `Recommended column missing: dType`. The note is information, not an error. Fill these columns in if you have the information, because the tool uses them later to suggest how to convert values.
+
+### Real rows from the sample codebook
+
+The tool ships with a sample codebook, `example_data/target_variables.csv`. These are its header row and three of its rows:
+
+```csv
+variable_name,description,dType,Unit,Categories,Unit Example,Ontology Code,URL,Associated Ontology Codes
+dob,Birth Date,datetime,YYYY-MM-DD,,2023/06/26,NCIT:C68615,http://purl.obolibrary.org/obo/NCIT_C68615,EFO:0004950
+patient_id,Patient Identifier,string,,,BA112,NCIT:C164337,http://purl.obolibrary.org/obo/NCIT_C164337,NCIT:C16960
+age_enrolment,Age-Years,integer,years,,62,NCIT:C37908,http://purl.obolibrary.org/obo/NCIT_C37908,EFO:0000246
+```
+
+Three things to notice:
+
+- The six columns the tool knows come first. The last three (`Ontology Code`, `URL`, `Associated Ontology Codes`) are extra columns. They are allowed and are ignored.
+- Two commas in a row (`,,`) mean an empty cell. `patient_id` has no `Unit` and no `Categories`. Empty cells in optional columns are fine.
+- `dob` has the `dType` value `datetime`, which is not one of the four listed types. It is accepted and gets default handling.
+
+### Why the description matters
+
+The tool does not match variables by comparing their spelling. It matches by **meaning**. It turns each variable's description and name into numbers that represent what the text means, then looks for codebook variables whose meaning is closest.
+
+In that comparison the description carries **80%** of the weight and the variable name carries **20%**.
+
+An example. A study has a variable called `sbp`. On its own, `sbp` could mean many things. With the description `Systolic blood pressure (mmHg)`, the tool can match it to a codebook variable described as `Systolic blood pressure measured in mmHg`, even though that variable might be named `bp_sys`.
+
+So:
+
+- Write a real description for every codebook variable. One short, specific sentence is enough.
+- Do not copy the variable name into the description column. `sbp` described as `sbp` gives the tool nothing to work with.
+- Spell out abbreviations. Write `Body mass index`, not `BMI`, or write both.
+- A codebook with empty descriptions uploads, but it matches poorly.
+
+### Size limit
+
+10 MB (megabytes). A codebook of several thousand variables is far below this. A larger file is rejected with `File exceeds 10 MB limit`.
+
+### Duplicates
+
+If the same `variable_name` appears on two rows, or the same `description` appears on two rows, the upload still succeeds and the tool shows a warning that lists up to five of them. Capital letters and spaces at the ends are ignored when comparing, so `Sex` and `sex ` count as the same. It is better to fix duplicates before you upload, because two identical standard variables make the matching ambiguous.
+
+## File 2: the study variables file
+
+This file lists the variables of one study. You upload one for each study, on the [Upload Studies](../steps/upload-studies/) page.
+
+### Columns
+
+| Column name | Status | What it holds | Example value |
+|---|---|---|---|
+| `variable_name` | **Required** | The variable's name exactly as it appears in the study's dataset | `weight_kg` |
+| `description` | Optional | What the variable means | `Weight in kilograms` |
+
+If the `description` column is missing, or some of its cells are empty, the tool's AI writes the missing descriptions during the [Initialise](../steps/initialise/) step. It uses your context PDF to do so, if you supplied one. A description written by a person who knows the study is still better than one written by the AI, so fill in what you can.
+
+### Real rows from a sample study
+
+These are the first rows of `example_data/ACE_Uganda/dataset_variables.csv`:
+
+```csv
+,variable_name,description
+0,patient_id,Patient Identifier
+1,visit_date,Visit Date (YYYY-MM-DD)
+2,sex,Sex (M/F)
+3,age,Age in years
+4,height_cm,Height in centimeters
+```
+
+This file has an extra first column with no name, holding the row numbers 0, 1, 2 and so on. Some programs add such a column when they export a table. It is an extra column, so it is allowed and ignored. You do not need to add one, and you do not need to remove one.
+
+### Size limit and duplicates
+
+The limit is 10 MB. A larger file is rejected with `Variables file exceeds 10 MB limit`.
+
+If the same `variable_name` appears twice, the file is still accepted. The tool treats this as a warning, not an error. See [Upload Studies](../steps/upload-studies/#duplicate-variable-names) for what the page does and does not show.
+
+## File 3: example data (optional)
+
+A CSV of real rows, or realistic made-up rows, from the study's dataset. It lets the AI see what actual values look like. Seeing that a column holds `M` and `F`, or values such as `172.9`, helps it understand the variable and suggest better matches.
+
+The rule: **the column names in the example data file must be the same as the `variable_name` values in that study's variables file.**
+
+These are the header row and two rows of `example_data/ACE_Uganda/example_data.csv`:
+
+```csv
+,patient_id,visit_date,sex,age,height_cm,weight_kg,sbp,dbp,pulse,temp_c,hiv_status,on_art,village,bmi
+0,UG0001,2024-08-21,M,19,172.9,82.7,131,71,80,37.4,Negative,No,Mbarara,27.7
+1,UG0002,2024-09-12,M,66,183.6,65.5,149,100,95,38.0,Negative,No,Bushenyi,19.4
+```
+
+Compare it with the study variables file above. `patient_id`, `visit_date`, `sex`, `age` and `height_cm` were *rows* in the variables file. Here they are *columns*.
+
+- You do not need the whole dataset. A few dozen rows are enough to show what the values look like.
+- The limit is 100 MB. A larger file is rejected with `Example data file exceeds 100 MB limit`.
+- The tool does not check this file's columns when you upload it. If the names do not match the variables file, there is no error; the example values are simply not found for those variables. Check the names yourself.
+
+<Aside type="caution">
+This file can contain participant data. The tool keeps everything on your own computer, but whether you are allowed to load real participant rows into any tool is a question for your study's data rules. If in doubt, use realistic made-up rows.
+</Aside>
+
+## File 4: context document (optional)
+
+**One PDF for each study.** It is usually the study protocol, the case report forms (CRFs, the forms used to collect the data), or a data dictionary (a document that lists and explains the variables). The AI reads it to write descriptions for variables that do not have one. Consent forms rarely help.
+
+- **Only one PDF per study.** To use several documents, merge them into a single PDF first. Most PDF programs can do this, and so can the Preview app on a Mac.
+- **Bigger PDFs make the Initialise step slower.** Choose the two or three most informative documents, not everything you have.
+- The limit is 50 MB. A larger file is rejected with `PDF exceeds 50 MB limit`.
+- The file must be a real PDF. A Word document renamed to end in `.pdf` is rejected with `Uploaded file is not a valid PDF (bad magic bytes)`. To turn a Word document into a PDF, open it in Word and use **File**, **Save As**, then choose **PDF** as the type.
+
+If every variable in your study variables file already has a good description, you can skip the PDF.
+
+## Coming from a REDCap data dictionary
+
+**REDCap** is a web system that many research groups use to build data-collection forms. It can export a **data dictionary**: a CSV that lists every field in a project. That export does not upload as it is, because its column names are different. Converting it takes a few minutes.
+
+The two REDCap columns that matter:
+
+| REDCap column | Rename it to |
+|---|---|
+| `Variable / Field Name` | `variable_name` |
+| `Field Label` | `description` |
+
+<Steps>
+
+1. Download the data dictionary from REDCap
+
+   In your REDCap project, open the **Data Dictionary** page (older versions call it **Dictionary**) from the menu on the left, and click **Download the current Data Dictionary**. You get a CSV file.
+
+2. Open the file in Excel
+
+   Double-click the downloaded file.
+
+   <div class="see">
+
+   **You should see**
+
+   A table whose first row has names such as `Variable / Field Name`, `Form Name`, `Section Header`, `Field Type`, `Field Label` and several more. Each row under it is one field of your project.
+
+   </div>
+
+3. Rename the two columns
+
+   Click the cell that says `Variable / Field Name` and type `variable_name` in its place. Click the cell that says `Field Label` and type `description` in its place. Type them in lower case, with an underscore and no spaces.
+
+   Leave the other columns as they are. They are extra columns, and the tool ignores them. You can delete them if you want a tidier file.
+
+4. Read down the description column
+
+   REDCap field labels are the questions shown on the form, for example `What is the participant's date of birth?`. These work as descriptions. Fix any that are empty or that say very little, such as `Other` or `Specify`.
+
+5. Save as CSV UTF-8
+
+   Follow [How to save a file as CSV UTF-8](#how-to-save-a-file-as-csv-utf-8). Give the file a new name so that you keep the original export.
+
+</Steps>
+
+The result works as a codebook, if the REDCap project *is* your standard, or as a study variables file, if the REDCap project is one of the studies you are mapping.
+
+The optional codebook columns (`dType`, `Unit`, `Categories`, `Unit Example`) have no ready-made match in a REDCap export. Add them afterwards only if you want the extra suggestions. For `Categories`, the REDCap column `Choices, Calculations, OR Slider Labels` holds the answer options and is a good starting point to copy from.
+
+## Pre-flight checklist
+
+Go through this list before you open the tool.
+
+**For every CSV file**
+
+- [ ] The file name ends in `.csv` in lower case, not `.xlsx`, `.xls`, `.txt` or `.CSV`.
+- [ ] It was saved as **CSV UTF-8**.
+- [ ] The very first row is the header row.
+- [ ] The column names are spelled exactly as on this page, capitals included.
+
+**The codebook**
+
+- [ ] It has a `variable_name` column and a `description` column.
+- [ ] Every row has a real description.
+- [ ] No variable name appears twice.
+- [ ] The file is under 10 MB.
+
+**Each study**
+
+- [ ] You have chosen a short, unique name for the study, for example `ACE_Uganda`.
+- [ ] Its variables file has a `variable_name` column.
+- [ ] The names in `variable_name` are exactly the column names of the study's dataset.
+- [ ] The file is under 10 MB.
+- [ ] If you have example data: its column names match the `variable_name` values, and it is under 100 MB.
+- [ ] If you have a context document: it is one real PDF, under 50 MB.
+
+## Common mistakes and the message each one produces
+
+When an upload is rejected, the tool shows the reason in a red box under the upload form. These are the messages, word for word, and what to do about each.
+
+| What went wrong | The message you see | How to fix it |
+|---|---|---|
+| The codebook has no `description` column | `Codebook is missing required column: 'description'` | Add the column, or rename the column that holds your descriptions |
+| The codebook has neither required column | `Codebook is missing required columns: 'variable_name', 'description'` | Check that the header row is the first row, and rename the two columns |
+| A required column is there but spelled differently, for example `Variable Name` | `Codebook is missing required column: 'variable_name' (found 'Variable Name' — names must match exactly, including capitalisation)` | Rename the column to exactly `variable_name` |
+| A study variables file has no `variable_name` column | `Study variables file is missing required column: 'variable_name'` | Add or rename the column. The same "found …" hint appears if the name is close |
+| The file was not saved as UTF-8 | `File must be UTF-8 encoded` (codebook) or `Variables file must be UTF-8 encoded` (study) | Save it again as [CSV UTF-8](#how-to-save-a-file-as-csv-utf-8) |
+| The file cannot be read as a table at all | `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` | Open it in a text editor and check it is plain text with one row per line. An Excel workbook renamed to `.csv` causes this |
+| The codebook is too big | `File exceeds 10 MB limit` | Remove columns you do not need |
+| The study variables file is too big | `Variables file exceeds 10 MB limit` | Check you are not uploading the dataset itself in place of the list of variable names |
+| The example data file is too big | `Example data file exceeds 100 MB limit` | Keep only the first few hundred rows |
+| The PDF is too big | `PDF exceeds 50 MB limit` | Use fewer documents, or save the PDF at a lower quality |
+| The context document is not really a PDF | `Uploaded file is not a valid PDF (bad magic bytes)` | Export the document as a PDF from the program that made it. "Magic bytes" are the first few characters of a file, which say what kind of file it is |
+| The study name has no letters or digits, for example `???` | `Study title is empty after sanitisation` | Use letters, digits, hyphens and underscores in the name |
+
+Three mistakes produce **no** message, so check for them yourself:
+
+- **A title or blank line above the header row.** The tool reads whatever is on the first line as the column names, so it reports the required columns as missing.
+- **The dataset uploaded in place of the variables list.** A study variables file has one *row* per variable. If you upload the data table itself, where each variable is a *column*, the tool reports `variable_name` as missing.
+- **A file that does not end in `.csv` on the Upload Codebook page.** The page ignores it without saying anything. The drop area keeps showing **Target Codebook** and the **Upload Codebook** button stays grey.
+
+For more problems and fixes, see [Troubleshooting](../troubleshooting/).
+
+## What to do next
+
+Your files are ready. Open the tool and go to [Step 1: Upload Codebook](../steps/upload-codebook/).
+
+If you would like to try the tool with files that are known to work first, the [worked example](../worked-example/) uses the sample files quoted on this page.

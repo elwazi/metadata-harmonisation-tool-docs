@@ -1,0 +1,241 @@
+---
+title: "Step 1: Upload Codebook"
+description: Load your target codebook, the one shared list of standard variables that every study is mapped to, and check that the tool read it correctly.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+This is the first of the tool's five steps. Here you give the tool your **codebook**: the one shared list of standard variables that every study will be mapped to. The tool also calls it the **target codebook**, because it is the target that each study's variables are matched against.
+
+**What you need before you start**
+
+- The tool running and open in your browser. See [Install and run](../../install/).
+- One codebook file, saved as CSV UTF-8, with a `variable_name` column and a `description` column. A CSV is a plain text file that holds a table; UTF-8 is the way its letters are stored. [Prepare your files](../../prepare-files/) explains both and shows how to make the file.
+
+**How long it takes.** Under a minute.
+
+<Aside type="tip">
+No codebook of your own yet? The tool comes with a sample, `example_data/target_variables.csv`. The [worked example](../../worked-example/) shows where to get it.
+</Aside>
+
+## Open the page
+
+In the menu on the left side of the tool, click **Upload Codebook**. It is the second entry, under **Home**.
+
+<div class="see">
+
+**You should see**
+
+A page with the heading **Upload Target Codebook** and, under it, the line "Upload the canonical variable list that all study datasets will be mapped to." ("Canonical" means the one agreed, standard version.)
+
+The first time you open the page, a short guided tour starts and points at each part in turn. Click through it or close it. You can start it again at any time with the **Take a tour** link at the top right of the page.
+
+</div>
+
+## What is on the page
+
+The page has two halves.
+
+**On the left: the upload form.** From top to bottom:
+
+| Control | What it is for |
+|---|---|
+| The line "To upload a new codebook, complete the form below." | A reminder only |
+| A box with a dashed border, labelled **Target Codebook** | The drop area. This is where you give the tool your file. Under the label it says "Drag and drop file here · CSV only · max 10 MB", and it holds a **Browse files** button |
+| The **Upload Codebook** button | Sends the chosen file to the tool. It is grey and cannot be clicked until you have chosen a file |
+| A panel titled **Codebook CSV format (required columns)** | A short reminder of the file rules, with a picture of an example file. Click the title to fold the panel away or open it again. It is open when you arrive |
+
+If you hold the mouse pointer over the drop area for a moment, a small explanation appears beside it.
+
+**On the right: the preview.** Under the heading **Target Codebook**, this half shows the codebook the tool currently holds. Before you have uploaded anything it shows a box that says:
+
+```
+No codebook uploaded yet.
+```
+
+## Upload your codebook
+
+<Steps>
+
+1. Choose your file
+
+   There are two ways. Use whichever you find easier.
+
+   - **Drag and drop.** Open the folder that holds your codebook file. Press and hold the mouse button on the file, drag it over the dashed box in the tool, and let go.
+   - **Browse.** Click anywhere in the dashed box, or on **Browse files**. A file window opens. Find your codebook file, click it, and click **Open**. The file window only offers files whose names end in `.csv`.
+
+   Choosing a file does not upload it yet. Nothing has been sent at this point.
+
+   <div class="see">
+
+   **You should see**
+
+   The label in the dashed box changes from **Target Codebook** to the name of your file. Under it, the size of the file appears, followed by "ready to upload", for example:
+
+   ```
+   target_variables.csv
+   3 KB — ready to upload
+   ```
+
+   The **Browse files** button disappears, and the **Upload Codebook** button turns from grey to coloured.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *Nothing changes after you drop the file.* The box still says **Target Codebook** and the button is still grey. The page ignores any file whose name does not end in `.csv` in lower case, and it does not show a message when it does so. An Excel workbook (`.xlsx`) is the usual cause. A name ending in capitals, `.CSV`, is also ignored. Save the file as CSV UTF-8, or rename the ending to lower case, and try again. See [How to save a file as CSV UTF-8](../../prepare-files/#how-to-save-a-file-as-csv-utf-8).
+   - *You picked the wrong file.* Click the dashed box again and choose the right one. The new choice replaces the old one.
+
+   </div>
+
+2. Click Upload Codebook
+
+   Click the **Upload Codebook** button under the dashed box. While the file is being sent and checked, the button reads **Uploading…** and cannot be clicked. For a normal codebook this lasts about a second.
+
+   <div class="see">
+
+   **You should see**
+
+   Four things change.
+
+   1. Under the button, a green line with a tick, giving the number of variables that were read. The number is the number of rows in your file, not counting the header row:
+
+      ```
+      Uploaded — 42 variables loaded
+      ```
+
+   2. At the top of the page, a new banner with the file name, the number of variables, and the date and time of the upload:
+
+      ```
+      Last codebook upload: target_variables.csv — 42 variables • 07/12/2026, 10:15:00
+      ```
+
+      The date is written the way your own computer writes dates, so yours may look different.
+
+   3. On the right, the **Target Codebook** preview fills with a table of your variables.
+
+   4. The dashed box goes back to saying **Target Codebook**, ready for another file if you ever need to replace this one.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   A red box appears under the button, holding the reason. Nothing has been saved, and any codebook you uploaded earlier is still in place. Fix the file and upload it again. The messages are:
+
+   - `Codebook is missing required column: 'description'` (or `'variable_name'`, or both). The header row of your file does not contain that exact column name. If the tool finds a column that is nearly right, the message says so, for example `(found 'Variable Name' — names must match exactly, including capitalisation)`. Rename the column in your file. If the message names both columns, check that the header row really is the first row of the file.
+   - `File must be UTF-8 encoded`. The file was saved in an older text format. Save it again as CSV UTF-8.
+   - `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` The file is not a plain text table. This happens when an Excel workbook is renamed to end in `.csv` without being saved as CSV.
+   - `File exceeds 10 MB limit`. The file is bigger than 10 megabytes. Remove columns you do not need.
+   - *A short message such as "Failed to fetch", in the browser's own words.* The page could not reach the part of the tool that runs in the background. Look at the terminal window where you started the tool. If it has stopped, start it again as shown in [Install and run](../../install/#starting-it-again-another-day).
+
+   The full list, with a fix for each, is in [Common mistakes](../../prepare-files/#common-mistakes-and-the-message-each-one-produces).
+
+   </div>
+
+3. Check the preview
+
+   Look at the table on the right. It is there so that you can confirm the tool read your file the way you meant it.
+
+   The table always has the same six columns: `variable_name`, `description`, `dType`, `Unit`, `Categories` and `Unit Example`. It shows the first 10 variables of your codebook. A line under the table gives the total, for example "Showing 10 of 42 variables".
+
+   Check three things:
+
+   - The **variable_name** column holds your variable names, and the **description** column holds your descriptions, and they are not swapped.
+   - The total number of variables is the number you expect.
+   - Accented letters and symbols look right.
+
+   A dash in a cell means that cell was empty in your file, or that your file does not have that column. That is normal for the four optional columns.
+
+   Extra columns in your file, such as ontology codes, are not shown in the preview. They were accepted; the preview only shows the six columns the tool uses.
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *Everything is squeezed into the first column, or the columns are shifted.* The file's separator was not detected correctly, or some rows have a different number of values from the header row. Open the file in a spreadsheet program, check it looks like a clean table, and save it again as CSV UTF-8.
+   - *Letters such as é or µ show as odd symbols.* The file was saved in the wrong encoding but happened to be readable. Save it again as CSV UTF-8 and upload again.
+   - *The line under the table says "Showing 10 of 4 variables" when you have fewer than ten.* The wording always says 10. The second number is the true count, and all of your variables are shown.
+
+   </div>
+
+</Steps>
+
+## Warnings you may see after a successful upload
+
+A warning is a note, not an error. The codebook **was** uploaded. Warnings appear in orange under the green "Uploaded" line, each with a small triangle. They are shown once, straight after the upload, and are gone if you reload the page.
+
+### Recommended column missing
+
+```
+Recommended column missing: Categories
+Recommended column missing: Unit
+Recommended column missing: Unit Example
+Recommended column missing: dType
+```
+
+You see one line for each of the four optional columns that is not in your file. A codebook with only `variable_name` and `description` shows all four.
+
+**What it means.** The tool matches variables perfectly well without these columns. It uses them later, when it suggests how to convert a study's values into the form the codebook asks for. Without them those suggestions have less to go on.
+
+**What to do.** If you do not have the information, do nothing and carry on. If you do have it, add the columns to your file, save it, and upload it again.
+
+Check the spelling if you believe the column *is* in your file. The names must be exactly `dType`, `Unit`, `Categories` and `Unit Example`. A column called `dtype`, `unit` or `Unit_Example` counts as an extra column and produces this warning.
+
+### Duplicate variable_name entries
+
+```
+Duplicate variable_name entries: ['sex', 'weight']
+```
+
+The same variable name is on more than one row of your codebook. The list shows up to five of them, in lower case. Capital letters and spaces at the ends are ignored in the comparison, so `Sex` and `sex` count as the same name.
+
+**What to do.** Open the file, find the repeated names, and remove or rename the extra rows. Then upload again. Two standard variables with one name make it unclear which one a study variable was mapped to.
+
+### Duplicate description entries
+
+```
+Duplicate description entries: ['date of visit']
+```
+
+The same description is on more than one row. The tool matches by meaning, and the description carries most of the weight (80% description, 20% variable name). Two variables with one description look almost the same to it.
+
+**What to do.** Make each description say what is different about that variable. For example, change two rows that both say `Date of visit` into `Date of the enrolment visit` and `Date of the most recent follow-up visit`.
+
+If the list contains `'nan'`, more than one row has an **empty** description. `nan` is how the tool writes "nothing here". Fill those descriptions in.
+
+## Replacing the codebook
+
+The tool holds one codebook at a time. To change it, upload again: choose the new file in the dashed box and click **Upload Codebook**. There is no separate delete button and no confirmation question.
+
+What happens when you do:
+
+- The new file **completely replaces** the old one. The two are not merged.
+- The banner at the top and the preview on the right change to show the new file.
+- If the new file is rejected with an error, the old codebook stays in place.
+- The tool throws away the stored "meaning numbers" it had worked out for the old codebook. They are worked out again for the new one the next time you run [Initialise](../initialise/).
+
+<Aside type="caution">
+If you replace the codebook after you have already initialised or mapped some studies, run the [Initialise](../initialise/) step again for those studies, so that their suggestions are based on the new codebook. Mappings you already made point at the old codebook's variable names. If a name no longer exists in the new codebook, review those mappings.
+</Aside>
+
+The codebook is kept when you stop the tool and start it again. The next time you open this page, the banner and the preview still show it.
+
+## Common questions
+
+**Do I have to upload the codebook before the studies?** It is the natural order, and the later steps need both. The tool does not stop you from uploading studies first.
+
+**Can I have two codebooks, one for each project?** Not at the same time in one copy of the tool. The tool holds one codebook. Finish one project and download its results before you load the next codebook.
+
+**Can I edit the codebook inside the tool?** No. Edit the CSV file on your computer and upload it again.
+
+**Where is the file kept?** In the `harmonisation-data` folder on your own computer. Nothing is sent anywhere else. See [Your data and backups](../../data-and-backups/).
+
+## What to do next
+
+Your codebook is loaded when the banner at the top names your file and the preview on the right shows your variables.
+
+Next, add the studies you want to map to it: [Step 2: Upload Studies](../upload-studies/).

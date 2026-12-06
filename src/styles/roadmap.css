@@ -1,0 +1,124 @@
+/* The "roadmap" look: white page, one red line, eLwazi red as the only accent. */
+
+:root,
+:root[data-theme='light'] {
+  --sl-font: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --sl-color-accent: #c0392b;
+  --sl-color-accent-low: #f9eceb;
+  --sl-color-accent-high: #8e2a20;
+  --sl-color-text-accent: #b03327;
+
+  --sl-color-white: #1a1a1a;
+  --sl-color-gray-1: #2b2b2b;
+  --sl-color-gray-2: #444444;
+  --sl-color-gray-3: #666666;
+  --sl-color-gray-4: #9a9a9a;
+  --sl-color-gray-5: #cccccc;
+  --sl-color-gray-6: #ececec;
+  --sl-color-gray-7: #f5f5f5;
+  --sl-color-black: #ffffff;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-hairline: #e5e5e5;
+  --sl-color-hairline-light: #ececec;
+  --sl-color-hairline-shade: #e5e5e5;
+
+  --mht-line-quiet: #cccccc;
+  --sl-text-body: 1.0625rem;
+  --sl-line-height: 1.7;
+
+}
+
+/* No left menu on wide screens: the strip across the top replaces it.
+   On phones the same menu still opens from the button in the header. */
+@media (min-width: 50em) {
+  nav.sidebar { display: none; }
+  html[data-has-sidebar] { --sl-content-inline-start: 0rem; }
+  html[data-has-sidebar] .header { padding-inline-end: var(--sl-nav-pad-x); }
+}
+
+.sl-markdown-content h2 {
+  margin-top: 2.75rem;
+  letter-spacing: -0.02em;
+}
+h1#_top {
+  font-size: 2.75rem;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+/* Numbered steps become stops on the red line. */
+.sl-steps {
+  --bullet-size: 2.25rem;
+  --bullet-margin: 0.25rem;
+}
+.sl-steps > li {
+  padding-inline-start: calc(var(--bullet-size) + 1.25rem);
+  padding-bottom: 1.75rem;
+}
+.sl-steps > li::before {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sl-color-accent);
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--sl-color-accent);
+}
+.sl-steps > li:first-child::before {
+  color: #fff;
+  background: var(--sl-color-accent);
+}
+.sl-steps > li::after {
+  --guide-width: 2px;
+  background: var(--sl-color-accent);
+}
+.sl-steps > li > :first-child {
+  /* The first line of a step is its name. */
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: var(--bullet-size);
+  color: var(--sl-color-white);
+}
+
+/* "You should see" and "If this goes wrong" blocks. */
+.see,
+.wrong {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+.see { background: #f1f7ec; border-left: 3px solid #5a9e35; }
+.wrong { background: #fef3e2; border-left: 3px solid #e8920a; }
+.see > :first-child,
+.wrong > :first-child { margin-top: 0; font-weight: 600; }
+.see > * + *,
+.wrong > * + * { margin-top: 0.5rem; }
+
+.sl-markdown-content code:not(pre code) {
+  font-size: 0.9em;
+}
+.sl-markdown-content table { font-size: 0.97rem; }
+.sl-markdown-content img {
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+}
+
+/* Site name in the header: plain dark text, as in the design. */
+.site-title { color: var(--sl-color-white); font-size: 1.05rem; font-weight: 600; }
+.site-title img { height: 1.9rem; width: auto; }
+kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--sl-color-gray-5);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  font-family: var(--sl-font);
+  font-size: 0.85em;
+  background: var(--sl-color-gray-7);
+}
+
+/* Reading pages stay narrow for comfortable line length; the home page is wide. */
+html[data-has-sidebar] { --sl-content-width: 46rem; }
+html:not([data-has-sidebar]) { --sl-content-width: 72rem; }

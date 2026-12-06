@@ -1,0 +1,230 @@
+---
+title: Glossary
+description: Plain-language meanings of the technical words used in this guide and in the tool's own screens, in alphabetical order.
+---
+
+Words used in this guide and on the tool's screens, in alphabetical order. Words in **bold** inside a definition are labels you will see in the tool.
+
+## A
+
+**AfPO (African Population Ontology).** A standard, shared list of African population and ethnic group names, each with its own identifier. The tool can look up the values in a population or ethnicity variable against it. Example: the value `Baganda` in a `tribe` column is matched to the AfPO term for that group. This feature is optional and is switched on with **AfPO population/ethnicity mapping** on the Initialise page.
+
+**AfPO gap.** A population value in your data that has no matching term in AfPO. The tool lists gaps and lets you ask for a new term with **Submit to AfPO**, which opens a pre-filled request on GitHub for you to send.
+
+**AI Configuration.** The panel in the tool's left menu where you choose which AI the tool uses and test that it answers. It has one set of choices for the **Chat model** and one for the **Embedding model**.
+
+**AI model.** A program that has been trained on large amounts of text to do a task with language. The tool uses two: a chat model, which writes a description for a variable that has none, and an embedding model, which turns text into numbers so that meanings can be compared. By default both run on your own computer.
+
+**AI provider.** The service that runs the AI models. The choices are **Ollama (Local)**, which runs on your computer and is the default, **vLLM (Self-hosted)**, **OpenAI**, **Anthropic** and **Azure OpenAI**.
+
+**API.** Short for application programming interface: the set of addresses through which one program asks another to do something. The tool's pages talk to the tool's working part through its API. You do not need it to use the tool.
+
+**API key.** A long secret code, like a password, that a paid AI provider gives you so that it knows whom to bill. The bundled Ollama needs none.
+
+**Audit trail (audit log).** A record of every time a mapping was saved: when, by which operator, for which study and variable, and what it was before and after. Entries are added and never edited. You download it as `mapping_audit.jsonl` on the Download Results page.
+
+## B
+
+**Backend.** The part of the tool that does the work: it reads your files, saves mappings and talks to the AI. You never see it directly. Compare *frontend*.
+
+**Backup.** A second copy of your work, kept somewhere else, so that you can get it back after a mistake or a broken disk. See [Your data and backups](../data-and-backups/).
+
+**Base URL.** In the AI Configuration panel, the web address of the AI service, for example the address of your institution's own AI server.
+
+## C
+
+**Categorical (transformation type).** A transformation that replaces each value by looking it up in a table you write. Example: `{"1": "Male", "2": "Female"}` turns `1` into `Male`. Compare *Direct*.
+
+**Chat model.** The AI model that writes text. The tool uses it to write descriptions for study variables that have none. The default is `llama3.2:3b`.
+
+**Clear Workspace.** The button in the **Danger Zone** of the Initialise page that deletes the codebook, every study and every mapping result. It asks for confirmation and cannot be undone.
+
+**Codebook (target codebook).** The one shared list of standard variables that every study is mapped onto. Each row gives a variable's name and a description of what it measures. Example: a row `weight`, "Body Weight", unit `kg`. It is the "target" because it is where your study variables are headed.
+
+**Codebook match.** In Map Studies, the codebook variable chosen for the study variable you are looking at.
+
+**Compose file.** The small text file `docker-compose.hub.yml` that tells Docker which pieces make up the tool and where to download them. It is the only file you need to install the tool.
+
+**Confidence.** A percentage that says how close in meaning the AI judged a study variable and a codebook variable to be. Map Studies shows it as **Codebook Confidence Match** and labels it Strong (80 or more), Moderate (50 to 79) or Weak (below 50). It is a guide for you, not a decision.
+
+**Container.** A running copy of a program that Docker has started from an image, kept separate from the rest of your computer. The tool runs as three containers: the pages, the working part, and the AI.
+
+**Context document.** An optional PDF you upload with a study, usually the protocol, the case report forms or a data dictionary. The AI reads it to write better descriptions for variables that have none.
+
+**CSV.** Short for comma-separated values: a plain text file that holds a table, one row per line, with a separator between the columns. Excel, R, Python, Stata and SPSS can all read and write it. Example of two lines: `variable_name,description` then `wt,Body weight in kg`.
+
+## D
+
+**Danger Zone.** The red section at the bottom of the Initialise page that holds the **Clear Workspace** button.
+
+**Data type (dType).** The kind of value a variable holds: `integer` (whole numbers), `float` (numbers with decimals), `string` (text), `boolean` (true or false) or `datetime` (dates and times).
+
+**Description.** A plain-language sentence saying what a variable measures. The tool matches variables mostly by comparing descriptions, so good descriptions give good suggestions.
+
+**Direct (transformation type).** A transformation that calculates a new value from the old one with a formula, where `x` stands for the original value. Example: `x/12` turns an age of 36 months into 3 years. Compare *Categorical*.
+
+**Docker.** A free program that downloads ready-made software and runs it for you, so that you do not have to install each piece by hand. The tool is delivered through Docker.
+
+**Docker Compose.** The part of Docker that starts several containers together from one compose file. The commands in this guide that begin with `docker compose` use it.
+
+**Docker Desktop.** The Docker application for Windows and Mac, with a window and a whale icon. It must be running before the tool can start.
+
+**Docker Hub.** The public website from which Docker downloads images.
+
+## E
+
+**Embedding.** A list of numbers that represents the meaning of a piece of text. Two texts with similar meanings get similar numbers, even if they share no words. Example: "body weight in kilograms" and "mass of participant (kg)" get embeddings that are close together. This is how the tool finds candidate matches.
+
+**Embedding model.** The AI model that produces embeddings. The default is `nomic-embed-text`.
+
+**Encoding.** The way letters are stored as bytes in a text file. See *UTF-8*.
+
+**Example data.** An optional CSV with rows of real or realistic values from a study. The AI uses it to see what the values look like, and the tool applies your transformations to it to produce the transformed dataset.
+
+## F
+
+**Force re-run.** A tick box on the Initialise page, **Force re-run (overwrite existing results)**, that makes the tool generate descriptions and suggestions again for studies that already have them.
+
+**Frontend.** The part of the tool you see: the pages in your web browser. Compare *backend*.
+
+## G
+
+**GitHub.** The website where the tool's source code is kept and where problems are reported.
+
+## H
+
+**Harmonisation.** Making data from different studies comparable by bringing their variables to one shared definition, name and unit. Example: one study records `wt` in kilograms and another `weight_lb` in pounds, and harmonisation turns both into `weight` in kilograms.
+
+**harmonisation-data.** The folder on your computer where the tool keeps all your work. See [Your data and backups](../data-and-backups/).
+
+**Header row.** The first row of a table, which holds the column names and no data. Example: `variable_name,description`.
+
+## I
+
+**Image (Docker).** A ready-made, packaged copy of a program that Docker downloads once and can start as often as needed. An image is the recipe and a container is the running result.
+
+**Initialise.** Step 3 of the workflow. The AI writes missing descriptions, makes embeddings, and works out which codebook variables best match each study variable.
+
+**Initialisation Prompt.** The instruction text sent to the AI during Initialise. You can edit it to tell the AI about your study's field, for example maternal health, and reset it with **Reset to default**.
+
+**Issue.** A public message on GitHub that reports a problem or asks a question about the tool.
+
+## J
+
+**JSON.** A plain text format for structured data, written with curly brackets, for example `{"1": "Male", "2": "Female"}`. The tool uses it for Categorical transformations.
+
+**JSONL.** A text file with one JSON record on each line. The audit log is in this format.
+
+## L
+
+**localhost.** A name that means "this computer". The address `http://localhost:8080` reaches the tool running on your own machine and nothing on the internet. `127.0.0.1` means the same thing as a number.
+
+**Log.** The running list of messages a program writes about what it is doing. It is the first place to look when something fails.
+
+## M
+
+**Mapping.** The decision that a variable in your study corresponds to a particular variable in the codebook, together with any transformation needed. Example: study variable `sbsmk` maps to codebook variable `smoking_status`.
+
+**Mapping table.** The CSV file from the Download Results page that lists every mapping for a study.
+
+**Marked to reconsider.** A status for a variable you want to come back to later.
+
+**Marked unmappable.** A status for a variable that has no counterpart in the codebook.
+
+**Metadata.** Data about data: the names, descriptions, units and types of variables, as opposed to the values recorded for participants.
+
+**Metadata-only study.** A study uploaded with its list of variables but no example data. It can be mapped, but there is nothing to transform, so only the mapping table can be downloaded.
+
+## O
+
+**Ollama.** A free program that runs AI models on your own computer. It is included with the tool, which is why no account is needed and no data leaves your machine.
+
+**Ontology.** An agreed, structured list of the terms used in a field, each with a fixed identifier and often with synonyms. It lets different people record the same thing in the same way. AfPO is an ontology of population names.
+
+**Operator.** The person who reviews and approves mappings in the tool. The name typed into the **Operator name (audit)** box in Map Studies is stored in the audit trail with each saved mapping.
+
+## P
+
+**pandas.** A free add-on for Python for working with tables. The downloaded transform script needs it.
+
+**Patient ID / Date (PID+Date).** For each variable, the tool can suggest which column of the study holds the patient identifier and which holds the date. This is used in **Relational Mode**.
+
+**PDF.** A common document file format. The context document must be a PDF.
+
+**Port.** A numbered door through which a program on a computer receives network traffic. The tool uses port 8080 for its pages and port 8000 for its working part. Two programs cannot use the same port at once.
+
+**Preview.** A button in Map Studies that shows a few original values next to their transformed values, so that you can check a transformation before you save it.
+
+**Prompt (in a terminal).** The short text at the start of a terminal line that shows the computer is waiting for a command. The word is also used for the instruction given to an AI: see *Initialisation Prompt*.
+
+**Python.** A free programming language, widely used in research. You need it only to run the downloaded transform script.
+
+## R
+
+**Recommendation.** A codebook variable that the tool suggests as a likely match for a study variable, with a confidence. You accept it, choose another, or mark the variable unmappable.
+
+**Recommendation engine.** The tool's name for the whole Initialise run. The button is **Run Recommendation Engine**.
+
+**REDCap.** A widely used web system for collecting research data. Its "data dictionary" lists a project's variables and can be turned into a codebook or a study variables file by renaming two columns. See [Prepare your files](../prepare-files/).
+
+**Relational Mode.** An option in Map Studies for recording, for each variable, which study columns hold the patient identifier and the date that belong with it.
+
+**Reopen for edit.** A button in Map Studies that moves an already decided variable back to **To do** so that you can change its mapping.
+
+**Repository.** The online folder on GitHub where a project's files and their history are kept.
+
+## S
+
+**Script.** A small program kept in a text file. The **Download script** button gives you a Python script that applies your mappings to a full dataset on your own computer.
+
+**Sidebar.** The menu on the left of every page of the tool, with the five steps and the AI Configuration panel.
+
+**Status.** The label that says where a variable stands: **To do**, **Successfully mapped**, **Marked to reconsider** or **Marked unmappable**. A study has a status too: **Uploaded**, **Initialised**, **Mapping** or **Complete**.
+
+**Study.** One dataset to be harmonised, as the tool sees it: a name, a list of its variables, and optionally example data and a context document.
+
+**Study variables file.** The CSV that lists the variable names of one study, in a column called `variable_name`.
+
+**Successfully mapped.** The status for a variable whose mapping you have approved. Only these variables go into the transformed dataset and the transform script.
+
+## T
+
+**Terminal.** A window where you type a command, press Enter, and the computer prints its answer underneath. On Windows it is called PowerShell, on a Mac it is called Terminal.
+
+**Test Connection.** The button in the AI Configuration panel that checks that the chat model and the embedding model both answer. It must succeed before Initialise can run.
+
+**Timeout.** How long the tool waits for the AI to answer before it gives up, in seconds.
+
+**To do.** The status of a variable that has not been decided yet.
+
+**Tour.** The short guided introduction that points out what is where the first time you open each page. Replay it with **Take a tour**.
+
+**Transformation.** A rule that converts a study's values into the form the codebook asks for. Example: multiply a weight in pounds by 0.4536 to get kilograms, or replace the codes `1` and `2` with `Male` and `Female`. There are two types, *Direct* and *Categorical*.
+
+**Transformed dataset.** The study's example data after the mappings and transformations have been applied: columns named after codebook variables, values converted. You download it as a ZIP.
+
+## U
+
+**Unit.** What a number is measured in, for example `kg`, `cm` or `mmHg`.
+
+**UTF-8.** The most common way of storing text in a file, able to hold the letters of every language. The tool accepts only CSV files saved as UTF-8. In Excel, choose **Save As** and the file type **CSV UTF-8**.
+
+## V
+
+**Variable.** One named item of information recorded for each participant, which is one column of a dataset. Example: `age`, `sex`, `SBP`.
+
+**variable_name.** The exact column heading the tool requires for the column that holds variable names, in both the codebook and the study variables file.
+
+**vLLM.** A program for running AI models on your institution's own server. It is one of the AI providers the tool can use.
+
+**Volume (Docker).** A storage area that Docker manages. The tool keeps only the downloaded AI models in one. Your work is kept in an ordinary folder.
+
+## W
+
+**Workspace.** Everything the tool currently holds: the codebook, the studies and the mapping results.
+
+**WSL 2.** A component of Windows that Docker Desktop needs. The Docker installer sets it up for you.
+
+## Z
+
+**ZIP.** One file that holds several other files, compressed to save space. Double-click it to see what is inside.

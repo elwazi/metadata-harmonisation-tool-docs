@@ -1,0 +1,558 @@
+---
+title: Your data and backups
+description: Where the tool keeps your work, how to back it up and restore it safely, who can reach the tool over a network, how to go back to an older version, and how to delete everything.
+---
+
+import { Steps, Tabs, TabItem, Code } from '@astrojs/starlight/components';
+import { REPO_URL, RAW_URL } from '../../site.mjs';
+
+This page answers five questions:
+
+1. [Where is my work kept?](#where-your-work-is-kept)
+2. [How do I back it up and get it back?](#back-up-your-work)
+3. [Who can open the tool?](#who-can-reach-the-tool)
+4. [How do I go back to an older version of the tool?](#going-back-to-an-older-version)
+5. [How do I delete everything?](#deleting-your-data)
+
+The short version: all of your work is in one ordinary folder called `harmonisation-data`, next to the `docker-compose.hub.yml` file you downloaded when you installed the tool. Nothing is sent anywhere else. That folder holds participant data, so treat it, and every copy of it, as you treat the data itself.
+
+Every command on this page is run in a terminal, from inside the folder you made during [installation](../install/) (called `mht` in that guide).
+
+## Where your work is kept
+
+When the tool starts for the first time it creates a folder called `harmonisation-data` inside your `mht` folder. It is a normal folder on your computer. You can see it in File Explorer (Windows) or Finder (Mac). It is not hidden inside Docker.
+
+```
+mht/
+├── docker-compose.hub.yml     the file you downloaded
+└── harmonisation-data/        all of your work
+    ├── input/                 the codebook and each study's uploaded files
+    ├── results/               files the tool produces while it works
+    ├── logs/                  the tool's own log files
+    ├── db/                    the database (app.db)
+    └── ontology-cache/        the downloaded AfPO term list
+```
+
+| Folder | What is in it | Holds participant data? |
+|---|---|---|
+| `input/` | Your codebook. One sub-folder per study, named after the study, with the variables file, the example data CSV and the context PDF you uploaded, plus the working files the AI makes during Initialise (descriptions, embeddings, recommendations) | **Yes**, if you uploaded example data |
+| `results/` | Result files written by the tool | Possibly |
+| `logs/` | Messages the tool writes about what it did and what failed. Error entries record where the failure happened and its kind, not the content of your files | Not by design |
+| `db/` | One database file, `app.db`. It holds every mapping decision, the audit trail (who saved which mapping and when), and the AfPO gap log (population values that had no match in the ontology) | Variable names, notes, operator names, and population values you looked up |
+| `ontology-cache/` | A copy of the AfPO ontology, fetched from GitHub | No |
+
+A *database* is a file built for storing many small records and finding them again quickly. You do not open `app.db` yourself. The tool reads and writes it.
+
+### What is not in that folder
+
+- **The AI models.** They are several GB and live in a storage area that Docker manages, called the `ollama_data` *volume*. If it is ever lost, the tool downloads the models again at the next start. None of your work is in it.
+- **API keys.** If you connect a paid AI provider such as OpenAI, the key you type into the **AI Configuration** panel is not saved by the tool. It is asked for again after you reload the page.
+- **Your downloads.** Files from the [Download Results](../steps/download-results/) page are saved by your browser to your normal downloads folder.
+
+### What survives what
+
+| You do this | Your work in `harmonisation-data` | The AI models |
+|---|---|---|
+| Press <kbd>Ctrl</kbd> + <kbd>C</kbd>, or run `docker compose -f docker-compose.hub.yml down` | Kept | Kept |
+| Restart the computer | Kept | Kept |
+| Update the tool (download the file, `pull`, `up`) | Kept | Kept |
+| Run `docker compose -f docker-compose.hub.yml down -v` | **Kept**. The folder is not a Docker volume, so this command does not touch it | Deleted. They download again at the next start |
+| Click **Clear Workspace** in the tool | **Deleted** | Kept |
+| Delete the `harmonisation-data` folder yourself | **Deleted** | Kept |
+
+## Back up your work
+
+A *backup* is a second copy kept somewhere else, so that a broken disk, a lost laptop or a wrong click does not cost you your work.
+
+**Do not copy the folder while the tool is running.** The database file is written to all the time while the tool is open. A copy made at that moment can catch the database halfway through a change, and that copy may not open later. Both methods below avoid this: the first stops the whole tool, the second stops the part that writes to the database for a few seconds.
+
+**A backup contains participant data.** It holds everything listed in the table above, including your example data. A backup made with either method is **not encrypted**: anyone who has the file can read it. Keep backups somewhere private, such as an encrypted disk or your institution's approved storage. Do not email them, do not put them on a shared drive that others can read, and do not upload them to GitHub.
+
+### Method 1: stop the tool and copy the folder
+
+This needs nothing extra. Use it if you back up now and then.
+
+<Steps>
+
+1. Stop the tool
+
+   Go to the terminal window where the tool is running and press <kbd>Ctrl</kbd> + <kbd>C</kbd>. Wait for the lines to stop, then run:
+
+   ```sh
+   docker compose -f docker-compose.hub.yml down
+   ```
+
+   <div class="see">
+
+   **You should see**
+
+   A few lines that say the tool's parts were stopped and removed, then your prompt. The address `http://localhost:8080` no longer opens in the browser.
+
+   </div>
+
+2. Copy the folder
+
+   Give the copy a name with today's date so that you can tell backups apart. Replace the date in the command with today's.
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       <Code code="Copy-Item -Recurse harmonisation-data harmonisation-data-backup-2026-12-07" lang="powershell" />
+     </TabItem>
+     <TabItem label="Mac">
+       <Code code="cp -R harmonisation-data harmonisation-data-backup-2026-12-07" lang="sh" />
+     </TabItem>
+     <TabItem label="Linux">
+       <Code code="cp -R harmonisation-data harmonisation-data-backup-2026-12-07" lang="sh" />
+     </TabItem>
+   </Tabs>
+
+   You can also do this by hand: in File Explorer or Finder, copy the `harmonisation-data` folder and paste it.
+
+   <div class="see">
+
+   **You should see**
+
+   Nothing is printed. A second folder with the new name now sits next to `harmonisation-data`.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   On Linux, a message about *Permission denied* means some files belong to the tool's own user and not to you. See [Permission errors on Linux](../troubleshooting/#permission-errors-on-linux).
+
+   </div>
+
+3. Move the copy somewhere safe
+
+   A backup on the same disk does not protect you if the disk fails. Move the copy to your private backup location.
+
+4. Start the tool again
+
+   ```sh
+   docker compose -f docker-compose.hub.yml up
+   ```
+
+</Steps>
+
+### Method 2: the backup script
+
+The tool's repository contains small backup and restore programs (*scripts*). A script stops only the part of the tool that writes to the database, packs the data folder into one compressed file, checks that the file can be read back, and starts that part again. The tool can stay open in your browser.
+
+**The scripts are not part of the standard download.** If you installed with the single file `docker-compose.hub.yml`, you do not have them yet. They are in the <a href={`${REPO_URL}/tree/main/scripts`}>scripts folder of the repository</a>. The first step below downloads the two you need.
+
+<Steps>
+
+1. Download the scripts, once
+
+   From inside your `mht` folder:
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       <Code code={`mkdir scripts
+curl.exe -o scripts/backup.ps1 ${RAW_URL}/scripts/backup.ps1
+curl.exe -o scripts/restore.ps1 ${RAW_URL}/scripts/restore.ps1`} lang="powershell" />
+     </TabItem>
+     <TabItem label="Mac">
+       <Code code={`mkdir scripts
+curl -o scripts/backup.sh ${RAW_URL}/scripts/backup.sh
+curl -o scripts/restore.sh ${RAW_URL}/scripts/restore.sh`} lang="sh" />
+     </TabItem>
+     <TabItem label="Linux">
+       <Code code={`mkdir scripts
+curl -o scripts/backup.sh ${RAW_URL}/scripts/backup.sh
+curl -o scripts/restore.sh ${RAW_URL}/scripts/restore.sh`} lang="sh" />
+     </TabItem>
+   </Tabs>
+
+   <div class="see">
+
+   **You should see**
+
+   Two short progress lines. Your `mht` folder now has a `scripts` folder with two files in it.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   Open one of the files in a text editor. If it contains only "404: Not Found", the address was mistyped. Delete the file and copy the command again.
+
+   </div>
+
+2. Run the backup
+
+   Open a second terminal window and go into your `mht` folder. The window that is running the tool stays as it is.
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       <Code code="powershell -ExecutionPolicy Bypass -File .\scripts\backup.ps1 -ComposeFile docker-compose.hub.yml" lang="powershell" />
+       Windows blocks downloaded script files by default. The `-ExecutionPolicy Bypass` part lifts that block for this one command only.
+     </TabItem>
+     <TabItem label="Mac">
+       <Code code="bash scripts/backup.sh docker-compose.hub.yml" lang="sh" />
+     </TabItem>
+     <TabItem label="Linux">
+       <Code code="bash scripts/backup.sh docker-compose.hub.yml" lang="sh" />
+     </TabItem>
+   </Tabs>
+
+   <div class="see">
+
+   **You should see**
+
+   ```
+   Stopping the backend for a consistent copy...
+   Backup written: harmonisation-backups/mht-backup-20261207-141502.tar.gz (12M)
+   It contains participant data. Keep it somewhere private; never commit or share it.
+   Starting the backend again...
+   ```
+
+   The numbers in the file name are the date and time, and the size will differ. A new folder, `harmonisation-backups`, holds the backup file. The name has the pattern `mht-backup-<date>.tar.gz`. A `.tar.gz` file is one compressed file that holds a whole folder, like a ZIP.
+
+   If the tool was not running, the first line reads `Backend not running (or Docker not found): copying as is. Make sure the app is not in use.` That is fine as long as the tool really is stopped.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *`No ./harmonisation-data folder here. Run this from the folder with docker-compose.hub.yml.`* You are in the wrong folder. Go into your `mht` folder and run the command again.
+   - *`Could not stop the backend, so no backup was made (copying a running database is not safe).`* (Windows) Docker did not respond. Check that Docker Desktop is running, then try again.
+   - *The tool's pages show errors for a few seconds during the backup.* That is expected: the part that answers them is stopped while the copy is made. Wait for `Starting the backend again...` and reload the page.
+
+   </div>
+
+3. Move the backup file somewhere safe
+
+   Copy the `.tar.gz` file from `harmonisation-backups` to your private backup location.
+
+</Steps>
+
+The Windows and the Mac/Linux scripts make the same kind of file, so a backup made on one can be restored on the other.
+
+## Restore from a backup
+
+*Restoring* means putting a backup back in place of the current data. Both methods keep your current data under a new name, so a restore can be undone.
+
+**Try a restore once before you need one.** Until you have restored a backup, you do not know that it works. The [worked example](../worked-example/) data is a good thing to practise on.
+
+### If you used Method 1 (a copied folder)
+
+<Steps>
+
+1. Stop the tool
+
+   Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the tool's terminal, then:
+
+   ```sh
+   docker compose -f docker-compose.hub.yml down
+   ```
+
+2. Set the current folder aside
+
+   Rename the current `harmonisation-data` folder, for example to `harmonisation-data-old`. Use File Explorer or Finder, or:
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       <Code code="Rename-Item harmonisation-data harmonisation-data-old" lang="powershell" />
+     </TabItem>
+     <TabItem label="Mac">
+       <Code code="mv harmonisation-data harmonisation-data-old" lang="sh" />
+     </TabItem>
+     <TabItem label="Linux">
+       <Code code="mv harmonisation-data harmonisation-data-old" lang="sh" />
+     </TabItem>
+   </Tabs>
+
+3. Put the backup in its place
+
+   Copy your backup folder into the `mht` folder and name the copy exactly `harmonisation-data`.
+
+4. Start the tool and check
+
+   ```sh
+   docker compose -f docker-compose.hub.yml up
+   ```
+
+   <div class="see">
+
+   **You should see**
+
+   When the tool is open again, the **Upload Studies** page lists the studies that were in the backup, and **Map Studies** shows the mappings you had saved at that time.
+
+   </div>
+
+   Once you are sure the restore is what you wanted, delete `harmonisation-data-old`.
+
+</Steps>
+
+### If you used Method 2 (the script)
+
+<Steps>
+
+1. Run the restore
+
+   From inside your `mht` folder. Replace the file name with the name of your backup file.
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       <Code code="powershell -ExecutionPolicy Bypass -File .\scripts\restore.ps1 -Archive harmonisation-backups\mht-backup-20261207-141502.tar.gz -ComposeFile docker-compose.hub.yml" lang="powershell" />
+     </TabItem>
+     <TabItem label="Mac">
+       <Code code="bash scripts/restore.sh harmonisation-backups/mht-backup-20261207-141502.tar.gz docker-compose.hub.yml" lang="sh" />
+     </TabItem>
+     <TabItem label="Linux">
+       <Code code="bash scripts/restore.sh harmonisation-backups/mht-backup-20261207-141502.tar.gz docker-compose.hub.yml" lang="sh" />
+     </TabItem>
+   </Tabs>
+
+   <div class="see">
+
+   **You should see**
+
+   ```
+   Stopping the backend...
+   Current data kept at: harmonisation-data.before-restore-20261207-150311
+   Restored from harmonisation-backups/mht-backup-20261207-141502.tar.gz
+   Starting the backend again...
+   ```
+
+   Nothing was deleted. The data you had before the restore is in the folder named `harmonisation-data.before-restore-<date>`.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *`Backup not found: ...`* The file name or folder in the command is wrong. Check the name in the `harmonisation-backups` folder.
+   - *`... does not look like an MHT backup (unexpected files inside). Nothing was changed.`* The file was not made by the backup script. The restore script only accepts files in which everything sits inside a `harmonisation-data` folder. Your current data is untouched.
+   - *`... could not be read.`* The backup file is damaged or incomplete. Use another backup.
+
+   </div>
+
+2. Reload the tool and check
+
+   Reload the tool's page in your browser and check that your studies and mappings are the ones from the backup.
+
+3. Undo the restore, if you need to
+
+   Stop the tool, delete or rename the restored `harmonisation-data` folder, and rename `harmonisation-data.before-restore-<date>` back to `harmonisation-data`. When you no longer need the old data, delete that folder. It holds participant data too.
+
+</Steps>
+
+### Moving your work to another computer
+
+Install the tool on the new computer ([Install and run](../install/)), stop it, and then restore a backup there with either method above. With Method 1 this is simply: copy your `harmonisation-data` folder into the new `mht` folder before you start the tool.
+
+## Who can reach the tool
+
+### The default: your own computer only
+
+Out of the box, the tool can be opened **only from the computer it runs on**. Other computers and phones on your Wi-Fi or lab network cannot connect to it.
+
+This matters because **the tool has no login**. There are no user accounts and no passwords. Anyone who can open the tool's address can do everything you can: read the uploaded data, download it, change mappings, and delete everything.
+
+How this works, in plain words: programs on a computer receive network traffic through numbered doors called *ports*. The tool uses two: 8080 for the pages you see and 8000 for the part that does the work. Docker opens those two doors only on the address `127.0.0.1`, which is the computer's private address for talking to itself. Traffic from outside never reaches them.
+
+Two further protections are always on:
+
+- The tool only answers requests addressed to `localhost`, `127.0.0.1` or `::1`. A request that arrives under any other name is refused with the message `Invalid host header`. This stops a malicious website from reaching your data by pointing its own name at your computer.
+- A request that would change something (upload, save, delete) is refused if it comes from a web page other than the tool's own. Another website open in your browser cannot upload, overwrite or wipe your data in the background.
+
+### Check that your copy is closed to the network
+
+The setting that keeps the tool private lives in the `docker-compose.hub.yml` file, and it was added in version 0.8.12. If you installed before that and never downloaded the file again, your copy may be open to your network. To check, run:
+
+<Tabs syncKey="os">
+  <TabItem label="Windows">
+    <Code code={'docker compose -f docker-compose.hub.yml config | Select-String "host_ip|published"'} lang="powershell" />
+  </TabItem>
+  <TabItem label="Mac">
+    <Code code={'docker compose -f docker-compose.hub.yml config | grep -E "host_ip|published"'} lang="sh" />
+  </TabItem>
+  <TabItem label="Linux">
+    <Code code={'docker compose -f docker-compose.hub.yml config | grep -E "host_ip|published"'} lang="sh" />
+  </TabItem>
+</Tabs>
+
+<div class="see">
+
+**You should see**
+
+A line `host_ip: 127.0.0.1` above each line that contains `published`.
+
+</div>
+
+<div class="wrong">
+
+**If this goes wrong**
+
+If there is no `host_ip` line, or it says `0.0.0.0`, your file is an old one or the tool has been opened to the network. Download the file again and restart, as described under [Updating to the newest version](../install/#updating-to-the-newest-version).
+
+</div>
+
+### Opening the tool to other computers on purpose
+
+You can let other devices on your network open the tool. Think carefully before you do.
+
+**The risks.** Everyone on that network then has full access, with no password: they can read and download participant data, change your mappings, and delete all of it. The tool cannot tell these people apart and does not record who connected. The audit trail records the operator name that someone typed, not who they really were. If you open the tool on a network, treat everyone who was on that network during that time as having had access to the data. Do this only on a network you trust, never on public or guest Wi-Fi, and never by forwarding the ports to the internet. Check first that your data-sharing agreements and your institution's rules allow it.
+
+Two settings control it:
+
+| Setting | What it does | Example |
+|---|---|---|
+| `MHT_BIND_ADDRESS` | The address on which Docker opens the two ports. The default is `127.0.0.1` (this computer only). `0.0.0.0` means every network the computer is connected to | `0.0.0.0` |
+| `MHT_ALLOWED_HOSTS` | The names or addresses that other people will type to reach the tool, separated by commas. Without this, the tool refuses their requests with `Invalid host header` | `192.168.1.20,lab-pc.local` |
+
+The way to set them that works on every system is a small text file called `.env`, placed in your `mht` folder next to `docker-compose.hub.yml`. Docker reads it at every start.
+
+<Steps>
+
+1. Stop the tool
+
+   Press <kbd>Ctrl</kbd> + <kbd>C</kbd>, then run `docker compose -f docker-compose.hub.yml down`.
+
+2. Create the `.env` file
+
+   With a plain text editor (Notepad on Windows, TextEdit in plain-text mode on a Mac), make a file named exactly `.env` in your `mht` folder with these two lines. Replace the example address with your computer's own address or name on the network:
+
+   ```
+   MHT_BIND_ADDRESS=0.0.0.0
+   MHT_ALLOWED_HOSTS=192.168.1.20,lab-pc.local
+   ```
+
+3. Start the tool and test from another device
+
+   Run `docker compose -f docker-compose.hub.yml up`. Then, on another device on the same network, open a browser and go to your computer's address followed by `:8080`, for example `http://192.168.1.20:8080`. Check that the pages load and that they show your studies before you rely on this setup.
+
+4. Close it again when you are done
+
+   Stop the tool, delete the `.env` file (or the two lines in it), and start the tool again. Run the check from the section above to confirm that `host_ip` is back to `127.0.0.1`.
+
+</Steps>
+
+On a Mac or Linux computer you can also set the address for a single start without a file:
+
+```sh
+MHT_BIND_ADDRESS=0.0.0.0 docker compose -f docker-compose.hub.yml up
+```
+
+## Stopping and restarting
+
+```sh
+docker compose -f docker-compose.hub.yml down     # stops the tool, keeps all data and the AI models
+docker compose -f docker-compose.hub.yml up       # starts it again, in seconds
+```
+
+Avoid `docker compose -f docker-compose.hub.yml down -v` unless you want to remove the AI models too. The `-v` deletes Docker's volumes, and the models are in one. Your work in `harmonisation-data` is not affected either way.
+
+## Going back to an older version
+
+Each time the tool is updated, the new ready-made copies (Docker calls them *images*) are published under the name `latest`. Every build is also saved under a permanent name of the form `main-1a2b3c4`, where the seven characters after `main-` identify that exact build. If a new version misbehaves, you can tell Docker to use an older build.
+
+<Steps>
+
+1. Back up first
+
+   An older version of the tool may not understand data saved by a newer one. Make a backup with one of the methods above before you switch.
+
+2. Find the name of the older build
+
+   On [Docker Hub](https://hub.docker.com/), open the pages for `atwine/mht-backend` and `atwine/mht-frontend` and look at the **Tags** tab on each. Tags are listed with their dates. Pick the same tag name, such as `main-1a2b3c4`, for both.
+
+3. Edit the compose file
+
+   Open `docker-compose.hub.yml` in a plain text editor. Find these two lines:
+
+   ```
+   image: atwine/mht-backend:latest
+   image: atwine/mht-frontend:latest
+   ```
+
+   In both, change `latest` to the older tag name:
+
+   ```
+   image: atwine/mht-backend:main-1a2b3c4
+   image: atwine/mht-frontend:main-1a2b3c4
+   ```
+
+   Leave the line `image: ollama/ollama:latest` as it is. Save the file.
+
+4. Download and start that version
+
+   ```sh
+   docker compose -f docker-compose.hub.yml pull
+   docker compose -f docker-compose.hub.yml up
+   ```
+
+</Steps>
+
+To return to the newest version later, download a fresh copy of `docker-compose.hub.yml` as described under [Updating to the newest version](../install/#updating-to-the-newest-version). The <a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>change log</a> lists what changed in each version.
+
+## Two background features that use the internet
+
+Your data never leaves your computer. Two optional features contact GitHub, and neither sends your files:
+
+- **The AfPO term list.** AfPO is the African Population Ontology, a standard list of population and ethnic group names. Each time the tool starts, it checks GitHub for a newer release of the list and swaps it in. If the check fails because you are offline, the tool keeps the list it has and starts as normal.
+- **The duplicate check for new AfPO terms.** Before you ask for a new term to be added to AfPO, the tool searches GitHub to see whether someone has already asked for it. The search sends the term you are asking about. GitHub allows 10 such searches a minute. If you map large datasets with many unmatched population values, you can raise this to 30 by putting a GitHub token in the `.env` file as `GITHUB_TOKEN=...`. A token is a kind of password, so keep the `.env` file private. No token is needed to use the feature.
+
+**Using a different AI provider.** The **AI Configuration** panel lets you switch from the bundled Ollama to vLLM, OpenAI, Anthropic or Azure OpenAI, separately for the chat model and the embedding model. Be aware of what this changes: with the bundled Ollama, variable names, descriptions, example values and the text of your context PDF are processed on your own computer. With a hosted provider such as OpenAI, that material is sent to the provider. Whether that is allowed for your data is a decision for you and your data owners, not a technical one.
+
+## Deleting your data
+
+There are three levels.
+
+### Delete one study
+
+In **Upload Studies**, click the bin icon next to the study and confirm with **Yes, delete study**. The study's uploaded files, its mappings and its audit entries are removed. Other studies and the codebook stay.
+
+### Clear the workspace
+
+In **Initialise**, scroll to **Danger Zone**. The text there reads *Deletes all uploaded files and results. This cannot be undone.* Click **Clear Workspace**. A box titled **Clear workspace?** names every study that will be deleted. Confirm with **Yes, clear workspace**, or back out with **Cancel**.
+
+This deletes the codebook, every study and every mapping result, and leaves the tool installed and ready for new work. The tool keeps one small thing: its record of which new AfPO terms you have already requested on GitHub, so that it does not ask you to request them twice.
+
+### Remove everything, including the tool
+
+<Steps>
+
+1. Stop the tool and remove the AI models
+
+   ```sh
+   docker compose -f docker-compose.hub.yml down -v
+   ```
+
+2. Delete the data and backups
+
+   Delete the whole `mht` folder. That removes `harmonisation-data`, `harmonisation-backups`, any `harmonisation-data.before-restore-<date>` folders, and the compose file. Empty your Recycle Bin or Trash afterwards.
+
+3. Delete copies elsewhere
+
+   Remember the backups you moved to other places, and the files you downloaded from the tool: the transformed ZIP files contain participant data.
+
+4. Remove the downloaded images, if you want the disk space back
+
+   In Docker Desktop, open **Images** and delete the ones whose names start with `atwine/mht-` and `ollama/ollama`.
+
+</Steps>
+
+## If you think someone else got into your data
+
+1. **Take the tool offline.** Run `docker compose -f docker-compose.hub.yml down`. This keeps your data.
+2. **Disconnect the computer from the network** if you think someone got in: switch Wi-Fi off or pull the cable.
+3. **Keep the evidence.** Do not delete `harmonisation-data` or the logs. Make a backup and store it privately.
+4. **Write down** the time, what you noticed, and which studies were loaded.
+5. Tell the person responsible for data protection at your institution.
+
+To report a security weakness in the tool itself, follow the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>. Do not describe it in a public GitHub issue.
+
+## What the tool does not do for you
+
+- It does not encrypt the data folder or the backups. Use your computer's disk encryption (BitLocker on Windows, FileVault on a Mac) to protect them if the computer is lost.
+- It does not delete data after a set time. Data stays until you delete it.
+- It does not make backups by itself. A backup exists only when you make one.

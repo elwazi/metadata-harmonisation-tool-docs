@@ -1,0 +1,457 @@
+---
+title: "Step 5: Download Results"
+description: Export the mapping table, the transformed dataset, the audit log, and a Python script that applies your mappings to your full dataset on your own computer.
+---
+
+import { Steps, Tabs, TabItem, Code } from '@astrojs/starlight/components';
+import { REPO_URL } from '../../../site.mjs';
+
+This is the last of the five steps. By now you have reviewed your study's variables in [Step 4: Map Studies](../map-studies/). On this page you take the results out of the tool as files that you can open in Excel, R, Python or any other program.
+
+There are four things you can download:
+
+| Download | Button | File you get | Contains participant data? |
+|---|---|---|---|
+| Mapping table | **Download CSV** | `<study>_mapping_results.csv` | No. Variable names and your decisions only |
+| Transformed data | **Download ZIP** | `<study>_transformed.zip` | **Yes.** Rows from your example data, before and after conversion |
+| Transform script | **Download script** | `transform_<study>.py` | No. Your mappings only |
+| Audit trail | **Download audit log** | `mapping_audit.jsonl` | No rows of data. Variable names, decisions, notes and operator names |
+
+In the file names, `<study>` stands for the name you gave the study in Step 2. For a study called `CH_SIB` the files are `CH_SIB_mapping_results.csv`, `CH_SIB_transformed.zip` and `transform_CH_SIB.py`.
+
+## Open the page and choose a study
+
+<Steps>
+
+1. Open Download Results
+
+   Click **Download Results** in the menu on the left. It is the last entry in the list of five steps.
+
+   <div class="see">
+
+   **You should see**
+
+   A page with the heading **Download Results** and, under it, *Export mapping tables and transformed datasets.* Below that is a section called **Select studies to export** with one row for each study you uploaded. Each row shows a tick box, the study's name, the number of variables in brackets, for example `(20 variables)`, and a small coloured label on the right with the study's status: **Uploaded**, **Initialised**, **Mapping** or **Complete**.
+
+   Under the list is a dashed box that says *Select one or more studies above to see export options.*
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   If the list says *No studies uploaded yet.*, the tool holds no studies. Go back to [Step 2: Upload Studies](../upload-studies/).
+
+   </div>
+
+2. Tick the study you want to export
+
+   Click the tick box next to a study's name. You can tick more than one study.
+
+   <div class="see">
+
+   **You should see**
+
+   The dashed box disappears. In its place there is one card for each study you ticked, with the study's name at the top and three lines under it:
+
+   - **Mapping table**, with a **Download CSV** button
+   - **Transformed data**, with a **Download ZIP** button
+   - **Transform script**, marked **Beta** and *New: tell us what breaks*, with a **Download script** button
+
+   Under the cards there is a panel called **About transformed exports**. If any mapping has ever been saved, there is also a card called **Audit trail**.
+
+   </div>
+
+</Steps>
+
+A button that is pale and does not react to a click is *disabled*: the tool has nothing to put in that file yet. The text under the button tells you why. The sections below list every reason.
+
+## The mapping table (Download CSV)
+
+**What it is.** A table of your decisions: one row for each variable the tool holds a mapping record for, with the codebook variable you matched it to. This is the file to share with colleagues or keep with your study documents. It contains no rows of participant data.
+
+**When the button works.** As soon as the study has at least one mapping result. Before that the button is disabled and the card says:
+
+> No results yet — map at least one variable in Map Studies first.
+
+**How to download it.** Click **Download CSV**. Your browser opens a new tab for a moment and saves a file called `<study>_mapping_results.csv` to your usual downloads folder.
+
+**What is inside.** A CSV file is a plain text table that Excel and every statistics program can open. The first five columns are always in this order:
+
+| Column | What it holds | Example |
+|---|---|---|
+| `study_var` | The variable's name in your study | `wt` |
+| `codebook_var` | The codebook variable you matched it to | `weight` |
+| `confidence` | How sure the AI was about the match, as a percentage. Left empty when there was no score | `87%` |
+| `notes` | The text you typed in the **Notes** box | `Recorded in kg` |
+| `marked` | The status you gave the variable: `To do`, `Successfully mapped`, `Marked to reconsider` or `Marked unmappable` | `Successfully mapped` |
+
+After those come extra columns. An extra column is left out of the file when it is empty for every row, so your file may have fewer than this:
+
+| Column | What it holds |
+|---|---|
+| `transformation_type` | `Direct` (a calculation) or `Categorical` (a lookup table) |
+| `transformation_instructions` | The expression or lookup table you entered, for example `x/12` or `{"1": "Male", "2": "Female"}` |
+| `source_dtype`, `target_dtype` | The data types you chose for a Direct transformation, before and after |
+| `patient_id_var`, `patient_id_confidence` | The study column that holds the patient identifier for this variable, and the AI's confidence |
+| `date_var`, `date_confidence` | The study column that holds the date for this variable, and the AI's confidence |
+| `afpo_values_mapped`, `afpo_values_gaps` | For population or ethnicity variables: the values that were matched to AfPO terms, and the values that had no match |
+
+The rows are ordered with the variable you changed most recently at the top.
+
+A small example of the first lines of such a file. The values are made up to show the shape, and yours will differ:
+
+```
+study_var,codebook_var,confidence,notes,marked,transformation_instructions,transformation_type
+sbsmk,smoking_status,91%,,Successfully mapped,"{""F"": ""Former"", ""S"": ""Smoker"", ""N"": ""Never""}",Categorical
+wt,weight,87%,Recorded in kg,Successfully mapped,,
+jobtyp,,,Not in the codebook,Marked unmappable,,
+```
+
+## The transformed data (Download ZIP)
+
+**What it is.** The tool takes the example data file you uploaded with the study and produces a new version of it in the codebook's shape: the columns are renamed to the codebook variable names and the values are converted with the transformations you defined in Map Studies. A ZIP file is one file that holds several others. Double-click it to open it.
+
+The tool only transforms the **example data** you uploaded. To convert a full dataset that you did not upload, use the [transform script](#the-transform-script-download-script) below.
+
+**When the button works.** Two things must both be true:
+
+1. The study was uploaded with an example data CSV.
+2. At least one variable in the study is marked **Successfully mapped**.
+
+When one of them is missing, the button is disabled and the card tells you which:
+
+| Text under the button | Meaning |
+|---|---|
+| *Metadata-only study (no example_data.csv) — use "Download CSV" instead.* | You uploaded only the list of variables, with no example data, so there are no values to convert. The mapping table is the only export for this study |
+| *No variables marked "Successfully mapped" yet — nothing to transform.* | Go back to [Map Studies](../map-studies/) and mark at least one variable as **Successfully mapped** |
+| *Applies transformations defined in Map Studies* | The button is ready |
+
+**How to download it.** Click **Download ZIP**. The button reads **Preparing…** while the tool builds the file, then your browser saves `<study>_transformed.zip`.
+
+**What is inside.** One folder named after the study, with five files:
+
+| File | What it is |
+|---|---|
+| `<study>_transformed.csv` | The result. One column for each variable marked **Successfully mapped**, named after the codebook variable, with the converted values |
+| `original_data.csv` | A copy of the example data as you uploaded it, so you can compare before and after |
+| `mapping_summary.csv` | The mapping decisions used for this export: study variable, codebook variable, confidence, status, transformation type, data types and instructions |
+| `validation_report.txt` | For each variable, how many values were converted and how many failed |
+| `summary.txt` | The totals for the whole study: variables processed, records processed, successes, errors and the success rate, followed by any warnings |
+
+**Which variables end up in the transformed file.** Only variables marked **Successfully mapped**. Variables marked **Marked to reconsider** or **Marked unmappable**, and variables still at **To do**, are left out.
+
+For each included variable, row by row:
+
+- If you gave it a **Direct** transformation, the expression is applied to each value. Example: `wt` with the expression `x * 2.2046` turns `78.6` into `173.28...`.
+- If you gave it a **Categorical** transformation, each value is looked up in your table. Example: `sbsmk` with `{"F": "Former", "S": "Smoker", "N": "Never"}` turns `F` into `Former`.
+- If you gave it no transformation, the values are copied across under the codebook name, and the report says so: `No transformation for age -> Age; copied through.`
+- An empty cell stays empty.
+- A value that cannot be converted is left empty and counted as an error in the report.
+
+A small example. Suppose the example data has these rows:
+
+```
+pt,sbsmk,age,wt
+FAKE2190,F,64,78.6
+FAKE5126,S,40,80.8
+FAKE4118,N,55,66.5
+```
+
+and you mapped `sbsmk` to *Smoking Status* with a lookup table, `wt` to *Weight lb* with `x * 2.2046`, and `age` and `pt` to *Age* and *Participant ID* with no transformation. The transformed file is then:
+
+```
+Smoking Status,Weight lb,Age,Participant ID
+Former,173.28155999999998,64,FAKE2190
+Smoker,178.13168000000002,40,FAKE5126
+Never,146.60590000000002,55,FAKE4118
+```
+
+The matching `validation_report.txt` has this shape:
+
+```
+Validation Report
+=================
+
+- sbsmk: success=3, errors=0
+- wt: success=3, errors=0
+- age: success=3, errors=0
+- pt: success=3, errors=0
+
+Total successes: 12
+Total errors: 0
+
+Warnings:
+- No transformation for age -> Age; copied through.
+- No transformation for pt -> Participant ID; copied through.
+```
+
+**Always read the report.** The warnings tell you about things the tool did on your behalf:
+
+- `Source column missing: <name>` means a variable in your list has no column of that name in the example data, so it was skipped.
+- A line that starts `Skipped` and ends `two variables can't map to the same output column.` means you mapped two study variables to the same codebook variable. The tool keeps the first and skips the second, so that one does not silently overwrite the other.
+
+<div class="wrong">
+
+**If this goes wrong**
+
+- *Red text under the button that contains "Nothing to export".* None of the variables could be transformed. The text after it gives the reason for each study, for example that no variable marked **Successfully mapped** had usable data.
+- *Red text that contains "Something went wrong. Check the server log."* An unexpected error. See [Troubleshooting](../../troubleshooting/#something-went-wrong-check-the-server-log) for how to look at the log.
+
+</div>
+
+**This ZIP contains participant data.** Both `original_data.csv` and the transformed file hold rows from your example data. Store and share the ZIP under the same rules as the data itself.
+
+## The audit trail (Download audit log)
+
+**What it is.** A record of every time a mapping was saved, for every study, in the order it happened. It exists so that you can show later who decided what and when. Entries are added and never edited.
+
+**When the card appears.** The **Audit trail** card, with the text *Every mapping write, across all studies — for compliance/traceability.*, is shown only when at least one mapping has been saved. The tool checks this when the page opens. If you have just saved your first mapping and the card is missing, reload the page.
+
+**How to download it.** Click **Download audit log**. You get one file, `mapping_audit.jsonl`, that covers all studies. It does not depend on which studies you ticked.
+
+**What is inside.** The file is in JSONL format: plain text with one record on each line, each written between curly brackets. You can open it in any text editor, and Python or R can read it line by line. Each record holds:
+
+| Field | What it holds |
+|---|---|
+| `timestamp` | When the mapping was saved |
+| `operator` | The name typed in the **Operator name (audit)** box in Map Studies. Empty if nobody typed one |
+| `study`, `study_var` | Which study and which variable |
+| `codebook_var` | The codebook variable chosen |
+| `marked` | The status given, for example `Successfully mapped` |
+| `notes` | The notes entered |
+| `transformation_type` | `Direct` or `Categorical` |
+| `transformation_instructions_sha256` | A fingerprint of the transformation instructions: a long string of letters and digits that changes whenever the instructions change |
+| `previous` | The full mapping as it was before this save, or `null` if this was the first save |
+| `new` | The full mapping after this save |
+
+A shortened, made-up example of one line:
+
+```
+{"timestamp": "2026-10-08T09:14:02", "study": "CH_SIB", "study_var": "wt", "operator": "A. Researcher", "codebook_var": "weight", "marked": "Successfully mapped", "notes": "Recorded in kg", "previous": null, "new": {...}}
+```
+
+The audit log holds no rows of participant data, but it does hold variable names, your notes and operator names. If you delete a study in Upload Studies, its audit entries are deleted with it, so download the log first if you need to keep it.
+
+## The transform script (Download script)
+
+**What it is.** A small Python program, `transform_<study>.py`, that applies the same mappings and transformations to a data file on your own computer. Use it when you have the **full dataset** and it is too big or too sensitive to upload. Your full data never goes through the tool.
+
+The script is marked **Beta** in the tool. It is a first version: it repeats what the tool does on the example data, and it tells you what it could not convert.
+
+**When the button works.** As soon as at least one variable is marked **Successfully mapped**. Before that the card says:
+
+> No variables marked "Successfully mapped" yet — nothing to put in a script.
+
+**How to download it.** Click **Download script**. The button reads **Preparing…** for a moment, then your browser saves `transform_<study>.py`.
+
+**What is inside.** The script holds your mappings only: the study variable names, the codebook variable names and the transformation instructions. It never contains any data. You can keep it next to your analysis code, and you can use the same script on every data file of that study.
+
+**If you change a mapping later, download the script again.** The script is a snapshot of your mappings at the moment you clicked the button.
+
+## Run the script on your full dataset
+
+### What you need
+
+- **Python 3.8 or newer.** Python is a free programming language. Many research computers and HPC clusters already have it.
+- **pandas 1.5 or newer.** pandas is a free Python add-on for working with tables.
+- Your full dataset as **a CSV file**, with the same column names as the study's variable names.
+
+The script was written and tested with pandas 2.2 on Python 3.12. Older versions are accepted but have not been tested.
+
+### Step by step
+
+<Steps>
+
+1. Check that Python is installed
+
+   Open a terminal (see [Install and run](../../install/) for how to open one) and type:
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       <Code code="python --version" lang="sh" />
+     </TabItem>
+     <TabItem label="Mac">
+       <Code code="python3 --version" lang="sh" />
+     </TabItem>
+     <TabItem label="Linux">
+       <Code code="python3 --version" lang="sh" />
+     </TabItem>
+   </Tabs>
+
+   <div class="see">
+
+   **You should see**
+
+   One line that starts with `Python 3.` followed by more numbers. The number after `3.` must be 8 or higher.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   If the answer says the command is not found, Python is not installed. Download it from [python.org/downloads](https://www.python.org/downloads/), or ask your IT support or cluster administrators how Python is provided on your system. On a Mac or Linux computer where the command is `python3`, use `python3` wherever this page says `python`.
+
+   </div>
+
+2. Install pandas
+
+   ```sh
+   pip install pandas
+   ```
+
+   <div class="see">
+
+   **You should see**
+
+   Some lines about downloading, ending with a line that starts `Successfully installed`. If pandas is already there, the lines say `Requirement already satisfied`. Both are fine.
+
+   </div>
+
+3. Put the script and your data in one folder
+
+   Move the downloaded `transform_<study>.py` into the folder that holds your full data file. Then go into that folder in the terminal with `cd`, for example `cd Documents/my-study`.
+
+4. Run the script
+
+   The command has this shape. Replace `CH_SIB` with your study's name, `my_full_data.csv` with the name of your data file, and `out.csv` with the name you want for the result:
+
+   ```sh
+   python transform_CH_SIB.py --input my_full_data.csv --output out.csv
+   ```
+
+   The tool shows this same command, with your study's name already filled in, under the **Download script** button.
+
+   <div class="see">
+
+   **You should see**
+
+   A few lines like these. This run used the 10 sample rows of the `CH_SIB` example study with four mapped variables, and `--output script_out.csv`:
+
+   ```
+   Using separator "," and encoding utf-8-sig.
+   Study CH_SIB: 10 rows, 4 variables written to script_out.csv
+   Successes: 40, errors: 0, cells left empty because they could not be converted: 0, variables skipped: 0
+   Warning: No transformation for age -> Age; copied through.
+   Warning: No transformation for pt -> Participant ID; copied through.
+   Results report (may contain participant values, keep it private): script_out_report.txt and script_out_report.json
+   ```
+
+   Three new files are in the folder: the output CSV and two report files.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   See [When the script stops with a message](#when-the-script-stops-with-a-message) below. A failed run leaves nothing behind, so you can correct the command and run it again.
+
+   </div>
+
+5. Read the report before you use the output
+
+   Open the file that ends in `_report.txt`. It tells you, variable by variable, what was converted and what was left empty. The section [The results report](#the-results-report) explains it.
+
+</Steps>
+
+### The output file
+
+The output CSV has one column for each mapped variable, named after the codebook variable, in the same order as the tool's own transformed CSV. For the same input, the script's output is identical, cell for cell, to the `<study>_transformed.csv` inside the tool's ZIP.
+
+### Every option
+
+Only `--input` and `--output` are required. The others are there for files that are not plain comma-separated UTF-8.
+
+| Option | What it does |
+|---|---|
+| `--input` | Your full data file (CSV). Required |
+| `--output` | Where the transformed CSV is written. Required |
+| `--report BASE` | Writes the report to `BASE.txt` and `BASE.json`. If you leave it out, the report is named after the output file with `_report` added: for `--output out.csv` you get `out_report.txt` and `out_report.json` |
+| `--sep` | The character that separates columns. By default the script guesses between comma, semicolon, tab and pipe. Example: `--sep ";"` |
+| `--encoding` | The text encoding of your file, which is the way letters are stored as bytes. By default the script reads the file's byte-order mark if it has one (UTF-8, UTF-16 or UTF-32; Excel's "Unicode Text" format is UTF-16). Otherwise it tries UTF-8, and if that fails it falls back to latin-1 and prints a notice. The encoding it chose is shown in the report. Example: `--encoding cp1252` |
+| `--decimal ","` | Reads `78,6` as 78.6, for files that use a decimal comma. The default is `"."`. This only changes how the text is read. The tool itself has no such option |
+| `--ignore-case-and-spaces` | Lets a mapped column match a file column that differs only in capital letters or in spaces around the name, for example `WT` for `wt`. Off by default. The report lists what was matched this way |
+| `--overwrite` | Replaces the output and report files if they already exist. Without it the script refuses and changes nothing |
+| `--debug` | If something unexpected goes wrong, prints the full error details in place of one plain line. The details can quote a value from your data, so read them before you send or post them anywhere |
+
+Two examples:
+
+```sh
+# A semicolon-separated file with decimal commas
+python transform_CH_SIB.py --input full.csv --output out.csv --sep ";" --decimal ","
+
+# Run again and replace the earlier output
+python transform_CH_SIB.py --input full.csv --output out.csv --overwrite
+```
+
+**Large files.** The script reads the file in pieces of 50,000 rows, so the memory it uses stays flat however big the file is. It reads the file three times (once to work out the column types, once to count results, once to write the output), so a very large file takes a few times longer than a single read.
+
+### The results report
+
+After every run the script writes two report files next to the output: `<output>_report.txt`, for people to read, and `<output>_report.json`, with the same content for programs. The report says:
+
+- **For each variable:** the rule that was used (math, lookup, or none), the output column, and how many rows were converted, came out empty, or were errors.
+- **For lookup rules:** every value that the rule had never seen, with how many rows had it, for example `"X" appeared 42 times, not in the rule`. Those cells are left empty in the output. The list shows the 50 most frequent such values and says how many more there were. Look at this part first: your example data may have had three smoking codes while the full dataset has five.
+- **For math rules and plain copies:** the first 5 input values that could not be converted.
+- **Variables that were skipped**, and why: the source column was not found in your file, or two variables were mapped to the same output column.
+- The same `Validation Report` lines that the tool writes, so you can compare the two.
+
+**The report contains raw values from your data and may hold participant information.** A warning to that effect is printed at the top of the file. The report is saved only on your computer and the tool never receives it. Keep it as private as the data.
+
+### When the script stops with a message
+
+When a program ends it leaves behind a number called its *exit code*. Zero means success. You only need the exit code if you run the script from another script or a cluster job. Otherwise read the message.
+
+| Message or exit code | Meaning and what to do |
+|---|---|
+| exit 0 | Done. Check the report for empty cells |
+| exit 1 | The output or report could not be written (the folder is missing, you have no permission, or the file is open in another program such as Excel), or something unexpected went wrong. The message says which. For an unexpected error, run again with `--debug` for details |
+| exit 2, "Input file not found" or "empty" | The path is wrong, or the file has nothing in it. Check the file name and that you are in the right folder |
+| exit 2, "Only one column was found" | The guess at the separator was wrong. Run again with `--sep ";"`, or with the separator your file uses |
+| exit 2, "text looks garbled" or "could not be decoded" | The encoding is not what the script guessed. Run again with `--encoding cp1252`, `latin-1` or `utf-16` |
+| exit 2, "None of the mapped columns were found" | The file is not this study's data, or its column names differ from the study's variable names. Nothing is written except the report. If the names differ only in capitals or spaces, try `--ignore-case-and-spaces` |
+| `Source column missing: <name>` (a warning) | That one variable is skipped. The rest still runs |
+
+Other things worth knowing:
+
+- **A failed run leaves nothing behind.** The output and reports are written under temporary names and moved into place only when the whole run has succeeded. An existing output file is never half replaced.
+- **A run that is force-closed** (you close the window, the process is killed, or the power fails) can leave a file named `.tmp_<random>.part` next to the output. It is safe to delete.
+- **The script protects your input.** It refuses to run if `--output` or a report file would be the input file or the script itself, or if the output and a report would be the same file, for example `--output x.txt --report x`.
+- **An invalid transformation does not stop the run.** Each cell of that variable is counted as an error and left empty, as in the tool.
+
+### How the script matches the tool, and where it differs
+
+The conversion rules in the script are copied from the tool. A math rule may use only `+`, `-`, `*`, `/`, a minus sign in front of a value, numbers, and the name `x` for the value being converted. Your study names, variable names and instructions are stored in the script as data and are never run as code.
+
+Two small known differences:
+
+- If a variable has an unknown transformation type, the tool repeats its warning once per row. The script says it once.
+- On a very large file the tool reads everything at once, and a column that mixes numbers and text may then be handled differently from the script, which reads in pieces but fixes each column's type first.
+
+### What the script cannot do yet
+
+This version does not handle:
+
+- dates (converting between date formats),
+- rules such as "treat 999 as empty",
+- combining two or more columns into one,
+- a dry run (a trial that shows what would happen without writing files),
+- other languages (R, SAS, Stata),
+- running the script from inside the tool.
+
+The full technical description is in the repository: <a href={`${REPO_URL}/blob/main/docs/script-export.md`}>Transform your full dataset with a downloaded script</a>.
+
+## Common questions
+
+**Can I download results for several studies in one go?** Tick several studies and each gets its own card with its own buttons. Each button downloads that one study's file. The audit log always covers all studies.
+
+**I changed a mapping after downloading. Are my files out of date?** Yes. Every download is a snapshot of the moment you clicked. Download the CSV, the ZIP and the script again after any change in Map Studies.
+
+**Where do the downloaded files go?** To your web browser's normal downloads folder, as with any other download. The mappings themselves stay in the tool's data folder. See [Your data and backups](../../data-and-backups/).
+
+**The panel "About transformed exports" says variables with no transformation are excluded, but mine are in the file.** A variable marked **Successfully mapped** with no transformation is copied across under the codebook name, and the report lists it as `copied through`. Variables that are not marked **Successfully mapped** are excluded.
+
+**What next?** If something on this page did not behave as described, see [Troubleshooting](../../troubleshooting/). To keep your work safe, see [Your data and backups](../../data-and-backups/).

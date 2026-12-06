@@ -1,0 +1,286 @@
+---
+title: Install and run
+description: Get the Metadata Harmonisation Tool running on your own computer with Docker, starting from nothing installed.
+---
+
+import { Steps, Tabs, TabItem, Code } from '@astrojs/starlight/components';
+import { RAW_URL, APP_URL } from '../../site.mjs';
+
+This page takes you from nothing installed to the tool open in your web browser. You do not need to install Python, and you do not need to download the tool's source code.
+
+**How it works, in one paragraph.** The tool is packaged with a free program called **Docker**. Docker downloads ready-made copies of the tool (Docker calls them *images*) and runs them for you in the background. You then use the tool in your normal web browser, at an address that only exists on your own computer. Nothing is uploaded anywhere: the tool, the AI models it uses, and your data all stay on your machine.
+
+**How long it takes.** About 30 minutes the first time, and almost all of that is waiting for downloads. Every start after the first takes well under a minute.
+
+## What you need
+
+| You need | Why | How to check |
+|---|---|---|
+| A computer running Windows, macOS or Linux | The same download works on all three | - |
+| About 8 GB of free memory (RAM) | The AI models run on your own computer | Close other large programs before you start |
+| A few GB of free disk space, ideally 15 GB or more | The first download is several GB, and the AI models are several GB more | Check your disk in File Explorer (Windows) or About This Mac → Storage |
+| A good internet connection, once | Only for the first download. After that the tool works offline | - |
+
+You will type a few commands into a **terminal**. A terminal is a window where you type an instruction, press <kbd>Enter</kbd>, and the computer prints its answer underneath. Every command on this page can be copied with the copy button in the corner of its box and pasted into the terminal.
+
+## Part 1: Install Docker Desktop
+
+If Docker Desktop is already installed, open it, wait for it to say it is running, and skip to [Part 2](#part-2-download-and-start-the-tool).
+
+<Steps>
+
+1. Download Docker Desktop
+
+   Go to [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) and download the installer for your computer. It is free for personal, academic and small-organisation use.
+
+   On a Mac the download page asks whether you have an **Apple silicon** or an **Intel** chip. To find out, open the Apple menu → **About This Mac**. If the line starts with "Chip: Apple M…", choose Apple silicon. If it says "Processor: … Intel", choose Intel.
+
+2. Run the installer
+
+   Open the file you downloaded and accept the default choices.
+
+   On Windows the installer also sets up a component called **WSL 2**, which Docker needs. It may ask you to restart your computer. Restart, then carry on from the next step.
+
+3. Open Docker Desktop and wait
+
+   Start **Docker Desktop** from the Start menu (Windows) or the Applications folder (Mac). The first start can take a minute or two. You can skip the sign-in screen; you do not need a Docker account.
+
+   <div class="see">
+
+   **You should see**
+
+   The Docker Desktop window says the engine is running (a green indicator in the bottom-left corner), and there is a small whale icon near your clock.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *Windows says virtualisation is not enabled.* This is a setting in your computer's firmware. Ask your IT support to "enable virtualisation in the BIOS"; it is a common, one-minute change.
+   - *Docker Desktop stays on "starting" for more than five minutes.* Quit it from the whale icon, then open it again. A restart of the computer fixes most first-start problems.
+
+   </div>
+
+4. Check that Docker answers
+
+   Open a terminal:
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       Click the **Start** button, type `PowerShell`, and press <kbd>Enter</kbd>. A blue or black window opens.
+     </TabItem>
+     <TabItem label="Mac">
+       Press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type `Terminal`, and press <kbd>Enter</kbd>.
+     </TabItem>
+     <TabItem label="Linux">
+       Open your usual terminal program.
+     </TabItem>
+   </Tabs>
+
+   Type this and press <kbd>Enter</kbd>:
+
+   ```sh
+   docker --version
+   ```
+
+   <div class="see">
+
+   **You should see**
+
+   One line that starts with `Docker version` followed by some numbers. The exact numbers do not matter.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   If the answer says the command is "not recognized" or "not found", the terminal was opened before Docker finished installing. Close the terminal window, open a new one, and try again.
+
+   </div>
+
+</Steps>
+
+## Part 2: Download and start the tool
+
+Keep Docker Desktop running, and use the same terminal window.
+
+<Steps>
+
+1. Make a folder for the tool
+
+   The tool keeps one small settings file and all of your work in one folder. This makes an empty folder called `mht` and moves into it:
+
+   ```sh
+   mkdir mht
+   cd mht
+   ```
+
+   <div class="see">
+
+   **You should see**
+
+   Nothing is printed. The text at the start of the line (the *prompt*) now ends in `mht`, which tells you that you are inside the new folder.
+
+   </div>
+
+   Remember where this folder is. **Every command from here on, today and in future, has to be run from inside this folder.** If you open a new terminal later, go back into it first (for example `cd mht`).
+
+2. Download the one file that tells Docker what to run
+
+   This is a small text file called `docker-compose.hub.yml`. It lists the pieces of the tool and where Docker can download them from. It is the only file you need.
+
+   <Tabs syncKey="os">
+     <TabItem label="Windows">
+       <Code code={`curl.exe -O ${RAW_URL}/docker-compose.hub.yml`} lang="powershell" />
+       Note that it is `curl.exe`, not `curl`. In PowerShell the short name means something different.
+     </TabItem>
+     <TabItem label="Mac">
+       <Code code={`curl -O ${RAW_URL}/docker-compose.hub.yml`} lang="sh" />
+     </TabItem>
+     <TabItem label="Linux">
+       <Code code={`curl -O ${RAW_URL}/docker-compose.hub.yml`} lang="sh" />
+     </TabItem>
+   </Tabs>
+
+   <div class="see">
+
+   **You should see**
+
+   A short progress line that reaches 100%, then your prompt again. The folder now contains one file, `docker-compose.hub.yml`. You can check with `ls` (Mac, Linux) or `dir` (Windows).
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   If the file is there but is only a few bytes long, or opening it shows "404: Not Found", the address was mistyped. Delete the file and copy the command again with the copy button.
+
+   </div>
+
+3. Download the tool
+
+   ```sh
+   docker compose -f docker-compose.hub.yml pull
+   ```
+
+   This is the biggest download: **several GB in total**. Most of it is Ollama, the program that runs the AI models on your computer. Do it on a good connection and leave it to finish.
+
+   <div class="see">
+
+   **You should see**
+
+   A list of lines that fill up with progress bars, one for each piece being downloaded. When it is finished the lines say `Pulled` and your prompt comes back.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *"Cannot connect to the Docker daemon"* (or a similar message about a pipe on Windows). Docker Desktop is not running. Open it, wait until it says it is running, and run the command again.
+   - *"no configuration file provided: not found"*. You are not inside the `mht` folder, or step 2 did not finish. Go into the folder and check the file is there.
+   - *The download stops halfway.* Run the same command again. It skips everything that already finished and carries on with the rest.
+
+   </div>
+
+4. Start the tool
+
+   ```sh
+   docker compose -f docker-compose.hub.yml up
+   ```
+
+   The terminal starts printing many lines and **does not give you your prompt back**. That is correct: this window is now running the tool. Leave it open for as long as you want to use the tool.
+
+   **The first time only**, the tool now downloads its two AI models: one that writes descriptions (`llama3.2:3b`) and one that compares meanings (`nomic-embed-text`). This is several more GB and can take 10 minutes or longer. They are stored on your computer and are not downloaded again.
+
+   <div class="see">
+
+   **You should see**
+
+   Among the scrolling lines, in this order:
+
+   ```
+   [ollama-entrypoint] pulling chat model: llama3.2:3b
+   [ollama-entrypoint] pulling embedding model: nomic-embed-text
+   [ollama-entrypoint] models ready — serving.
+   ```
+
+   The last line, **`models ready — serving.`**, means the tool is ready to use.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *A message that a port "is already allocated" or "already in use", mentioning 8080 or 8000.* Another program, or another copy of this tool, is already using that door into your computer. Stop the other copy (see [Stopping the tool](#stopping-the-tool)) and run the command again.
+   - *The lines stop for a long time on "pulling chat model".* That is the model downloading. It prints little while it works. Give it time on a slow connection.
+
+   </div>
+
+5. Open the tool in your browser
+
+   Open your web browser (Chrome, Edge, Firefox or Safari) and go to:
+
+   <Code code={APP_URL} lang="txt" />
+
+   `localhost` means "this computer". The address works only on the computer where the tool is running, and nobody else on your network can open it.
+
+   <div class="see">
+
+   **You should see**
+
+   The tool's welcome page, with **Metadata Harmonisation** and *eLwazi Open Data Science Platform* at the top of a menu on the left. Under it is the list of the five steps, starting with **Upload Codebook**. The first time you open any page, a short guided tour points out what is where. You can replay it at any time with the **Take a tour** link.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *The browser says "This site can't be reached" or "Unable to connect".* The tool is not running yet. Look at the terminal: has the `models ready — serving.` line appeared? If the terminal shows your prompt, the tool has stopped; run step 4 again.
+   - *The page opens but the tool says "AI not connected yet".* The AI models are still downloading. Wait for `models ready — serving.` in the terminal, then press the **Test Connection** button in the tool's AI Configuration panel.
+
+   </div>
+
+</Steps>
+
+You are now ready for the next stop: [Prepare your files](../prepare-files/). If you would rather see the tool work first, the [worked example](../worked-example/) uses sample files that are ready to upload.
+
+## Stopping the tool
+
+Go to the terminal window where the tool is running and press <kbd>Ctrl</kbd> + <kbd>C</kbd> (the same keys on a Mac). Wait for the lines to stop, then run:
+
+```sh
+docker compose -f docker-compose.hub.yml down
+```
+
+Your work is not deleted. It is kept in a folder called `harmonisation-data`, inside your `mht` folder. See [Your data and backups](../data-and-backups/).
+
+## Starting it again another day
+
+1. Open Docker Desktop and wait until it is running.
+2. Open a terminal and go into your folder: `cd mht` (or wherever you made it).
+3. Run `docker compose -f docker-compose.hub.yml up` and wait for `models ready — serving.` This time it takes seconds, because nothing needs downloading.
+4. Open <a href={APP_URL}>{APP_URL}</a>.
+
+## Updating to the newest version
+
+Run steps 2, 3 and 4 of [Part 2](#part-2-download-and-start-the-tool) again, from inside your `mht` folder: download the file, `pull`, then `up`.
+
+**Do not skip step 2.** The small file itself is sometimes improved. In particular, since version 0.8.12 it keeps the tool reachable from your own computer only. An older copy of the file would leave the tool open to everyone on your network, even with the newest version of the tool.
+
+Updating never touches your `harmonisation-data` folder.
+
+## Common questions
+
+**Do I need to be online to use it?** Only for the first download and for updates. One optional feature, the population-name lookup (AfPO), checks GitHub for newer term lists when it can; it carries on without a connection.
+
+**Can my colleagues open the tool from their computers?** Not by default, and that is on purpose: the tool has no login and holds participant data. Opening it to a network is possible but should be a deliberate decision; see [Your data and backups](../data-and-backups/).
+
+**Can I use a different AI, such as OpenAI or a model on our own server?** Yes. The **AI Configuration** panel in the tool's left menu lets you choose a different provider. The bundled, local one needs no account and keeps everything on your machine, which is why it is the default.
+
+**I am a developer and want to build it from the source code.** See the [Reference](../reference/) page.

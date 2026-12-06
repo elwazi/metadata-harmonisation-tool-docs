@@ -1,0 +1,662 @@
+---
+title: "Step 4: Map Studies"
+description: Go through each study variable, accept or change the AI's suggested codebook match, add a transformation where the values need converting, and save your decision.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+This is the page where the real work happens. In [Step 3](../initialise/) the AI prepared a list of suggestions for every variable in your study. Here you look at each variable, one at a time, and **you** decide:
+
+1. Which codebook variable does it correspond to, if any?
+2. Do the values need to be converted so that they fit the codebook? For example pounds into kilograms, or the codes 1 and 2 into the words Male and Female.
+3. Is the decision final, uncertain, or is there no match at all?
+
+The AI only suggests. Nothing is mapped until you press **Submit** for that variable.
+
+Open the page by clicking **Map Studies** in the menu on the left. It is the fourth of the five steps.
+
+<Aside type="note" title="Words used on this page">
+- A **variable** is one column of a dataset, for example `wt_kg`.
+- The **codebook** is the shared list of target variables that every study is mapped onto. You uploaded it in Step 1.
+- To **map** a study variable is to say which codebook variable it corresponds to.
+- A **recommendation** is one codebook variable that the AI suggests as a match, with a score.
+- A **transformation** is a rule that changes each value on its way from the study to the codebook, for example "multiply by 2.2046".
+
+The [Glossary](../../glossary/) has the full list.
+</Aside>
+
+## The layout of the page
+
+From top to bottom, the page has these parts. Not all of them are visible until you have chosen a study and a variable.
+
+| Part | What it is |
+|---|---|
+| **Toolbar** | One row with the **Study:** list, the **Operator name (audit)** box, the status filter, a small grey badge such as **12 in this view**, and the two buttons **By difficulty** and **Original order** |
+| **Progress line** | A sentence such as **8 / 40 variables mapped overall**, with a thin bar beside it |
+| **Select variable:** | The list of variables in the current view. You work through it from top to bottom |
+| **Variable** and **Example Data** | Two boxes side by side. Left: the variable's name and description. Right: a few real values from that column |
+| **The decision form** | **Codebook match**, **Codebook Confidence Match**, **Relational Mode**, **Can this variable be mapped?**, **Notes**, sometimes **AfPO Population Mapping**, **Transformation**, and the green **Submit** button |
+| **Audit trail (last 5 writes)** | A closed section at the very bottom that lists the most recent saved decisions |
+
+The first time you open the page a short guided tour points at the main parts. You can replay it with the **Take a tour** link at the top right.
+
+## Choose a study and say who you are
+
+<Steps>
+
+1. Choose the study
+
+   Open the **Study:** list at the top left and click the study you want to work on. The list contains every study you uploaded.
+
+   <div class="see">
+
+   **You should see**
+
+   The progress line appears, for example **0 / 40 variables mapped overall**. The **Select variable:** list fills up, the first variable is opened for you, and the two boxes **Variable** and **Example Data** appear with the decision form below them.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *The page says "Select a study to begin mapping."* No study is chosen yet. Choose one from the **Study:** list.
+   - *The variable list says "— no variables —", the badge says **0 in this view**, and there is no progress line.* The study has not been through Initialise, or no study is really chosen yet. In this situation the page can also show the green sentence "No variables left in "To do" — nice work." That sentence is misleading here: if there is no progress line, nothing has been mapped. Choose your study from the list. If it stays empty, go back to [Step 3: Initialise](../initialise/) and check that the study has four green ticks.
+   - *The study is not in the list.* It has not been uploaded. Go to [Step 2: Upload Studies](../upload-studies/).
+
+   </div>
+
+2. Type your name in the Operator name box
+
+   Next to the study list is a box with the grey hint **Operator name (audit)**. Type your name or your initials, for example `A. Nakato`.
+
+   This is optional, but do it. Every decision you save is written to the **audit trail**, a record of who decided what and when. Your name is stored with each entry. Without it, nobody can tell later who made a decision.
+
+   The name is not remembered when you reload the page or close the browser tab. Type it again at the start of each session.
+
+</Steps>
+
+## The variable list, the statuses and your progress
+
+### The four statuses
+
+Every variable in a study has exactly one status. The tool calls it a marking. The names below are exactly as they appear on screen.
+
+| Status | Meaning | When to use it |
+|---|---|---|
+| **To do** | No decision yet. Every variable starts here | Leave it for variables you have not looked at |
+| **Successfully mapped** | You have chosen a codebook variable and you are confident | The normal outcome. Only these variables go into the harmonised data that you download in Step 5 |
+| **Marked to reconsider** | You have an idea but you are not sure | When you need to ask a colleague, check the study protocol, or come back later. Write the open question in **Notes** |
+| **Marked unmappable** | There is no codebook variable for this | For variables the codebook does not cover, such as an internal record number or a free-text comment |
+
+There is no separate "skip" button. To skip a variable for now, either leave it in **To do** and choose another one from the list, or mark it **Marked to reconsider**.
+
+### The status filter
+
+The list at the right of the toolbar shows one status at a time. It starts on **To do**. The sentence above the variable list reminds you: "The status filter above changes which variables the dropdown below lists — open it to step through every variable marked "To do"."
+
+- **To do** is where you work. Only here can you change and save a decision.
+- **Successfully mapped**, **Marked to reconsider** and **Marked unmappable** let you look back at what you decided. In these views the form is locked. See [Reopening a variable](#reopening-a-variable-you-already-decided).
+
+The grey badge, for example **12 in this view**, counts the variables with the status you are looking at.
+
+### The progress line
+
+**8 / 40 variables mapped overall** means: of the 40 variables in this study, 8 have left **To do**. A variable counts as soon as it has any of the three other statuses, so **Marked unmappable** and **Marked to reconsider** count too. The study is finished when the first number equals the second.
+
+### By difficulty or Original order
+
+The two buttons at the far right decide the order of the variable list.
+
+- **By difficulty** (the starting choice) puts the variables with the highest top score first. Those are the ones where the AI is most sure, so they are quick to confirm. The hard ones collect at the bottom.
+- **Original order** lists the variables in the order of your study file. Use it when you want to follow your own data dictionary line by line.
+
+In the list, each variable is followed by its best score in brackets, for example `wt_kg (91%)`.
+
+## Open a variable and read what the AI found
+
+Click the **Select variable:** list and choose a variable. After you save a decision, the tool moves to the next variable by itself, so most of the time you do not need to touch this list.
+
+### The Variable box
+
+The left box shows two lines:
+
+- **variable_name**: the column name exactly as it is in your study, for example `wt_kg`.
+- **description**: what the variable means. If the text starts with an asterisk, for example `*weight of participant in kilograms`, the AI wrote it in Step 3 because your file had no description. It is a guess from a short name. If there is no asterisk, the description came from your own file.
+
+### The Example Data box
+
+The right box shows up to ten real values from that column, separated by semicolons, for example:
+
+```
+71.5 ; 64.0 ; 88.2 ; 59.3 ; 102.7
+```
+
+Look at these values before you decide. They often settle a doubt that the name leaves open. A column called `weight` with values around 150 is probably in pounds, not kilograms. A column called `sex` with values `1 ; 2 ; 2 ; 1` needs recoding before it fits a codebook that expects words.
+
+If the box says **No example data available**, the study was uploaded without a data file. You can still map the variable, but you cannot preview a transformation.
+
+### The ranked recommendations and the score
+
+The **Codebook match** list holds the AI's recommendations for this variable: up to ten codebook variables, best first. Each line shows the codebook variable's description and its score, for example:
+
+```
+Body weight (kg) — 91%
+Body mass index — 74%
+Height (cm) — 58%
+```
+
+The best line that is still free is already selected for you.
+
+**What the score means.** The score says how similar this study variable is to that codebook variable, on a scale from 0% to 100%. It is built from embeddings, the lists of numbers that stand for the meaning of a text. The similarity of the two descriptions counts for 0.8 of the score and the similarity of the two variable names for 0.2. [Step 3](../initialise/#how-the-score-is-worked-out) has a worked example.
+
+The score is **not** the probability that the match is correct. It measures closeness of wording and meaning. Two variables can be close in meaning and still be different things: "weight at birth" and "weight at enrolment" will score high against each other.
+
+Under the list, **Codebook Confidence Match** shows the score of the line you have selected, with a bar and one word:
+
+| Word | Score | How to treat it |
+|---|---|---|
+| **Strong** | 80% or more | Usually right. Still read the description and the example values |
+| **Moderate** | 50% to 79% | Plausible. Compare it with the next two or three lines in the list |
+| **Weak** | below 50% | Probably no good match. Consider **Marked unmappable** |
+
+If a line ends in **(used)**, another variable of this study is already mapped to that codebook variable. Avoid choosing it twice. Two study variables cannot fill the same codebook column: in the download, only the first one is kept and the second is skipped with a warning.
+
+## Decide and save
+
+<Steps>
+
+1. Choose the codebook match
+
+   Open **Codebook match** and click the right line. If the line that is already selected is correct, leave it.
+
+   If none of the lines is right, choose **— none —** at the top of the list.
+
+   <div class="see">
+
+   **You should see**
+
+   The **Codebook Confidence Match** line changes to the score of the line you chose. With **— none —** it disappears.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   *The codebook variable you want is not in the list.* The list only holds the ten best suggestions, and you cannot type a different one. This usually means the description of the study variable is poor. Choose **Marked to reconsider**, write the codebook variable you had in mind in **Notes**, and submit. Then improve the description in your study file, upload the study again and run Initialise again.
+
+   </div>
+
+2. Set Relational Mode, if you need it
+
+   See [Relational Mode](#relational-mode) below. If your study has one row per participant, you can ignore it.
+
+3. Answer "Can this variable be mapped?"
+
+   Click one of the four round buttons: **To do**, **Successfully mapped**, **Marked to reconsider** or **Marked unmappable**.
+
+   The button starts on **To do**. **You have to change it.** If you leave it on **To do** and press Submit, your choices are saved as a draft, but the variable stays in the To do list and does not count as mapped.
+
+   For **Marked unmappable**, also set **Codebook match** to **— none —**, so that the record does not carry a match you did not mean.
+
+4. Write a note, if there is something to remember
+
+   The **Notes** box is optional. Use it for anything a colleague, or you in three months, would need to know. For example: "Units not stated in protocol, assumed kg from value range" or "Ask data manager whether this is fasting glucose". A note can be up to 500 characters. Anything longer is cut off.
+
+5. Add a transformation, if the values need converting
+
+   See [Writing a transformation](#writing-a-transformation) below. Even when no calculation is needed, open this section once to check the **Target type**. This matters most for text columns.
+
+6. Press Submit
+
+   The green **Submit** button is at the bottom of the form. The button says **Saving…** for a moment.
+
+   <div class="see">
+
+   **You should see**
+
+   The line **Saved successfully.** above the button. The next variable in the list opens by itself. The number in the badge goes down by one, and the first number of the progress line goes up by one.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *A red box appears above the button.* The decision was not saved. The box shows the reason. If the reason is not something you can fix on the page, the tool itself had a problem: look at the terminal window where the tool is running and see [Troubleshooting](../../troubleshooting/). Your choices are still on screen, so you can press **Submit** again.
+   - *The variable did not leave the list and the progress did not change.* The marking was still on **To do**. Choose one of the other three and submit again.
+
+   </div>
+
+</Steps>
+
+### Relational Mode
+
+**Relational Mode** is a switch in the middle of the form. It is on when you first open the page.
+
+Some studies have more than one row per participant: one row per clinic visit, for example. In such data a value only makes sense together with two other columns: the one that says **whose** value it is, and the one that says **when** it was measured. Relational Mode lets you record those two columns for each variable. The hint in the form says: "Map each variable to the patient identifier and date columns in this study for relational export."
+
+With the switch on, two lists can be used:
+
+- **Patient ID:** choose the column of this study that identifies the participant, for example `pid`.
+- **Date:** choose the column that holds the date of the measurement, for example `visit_date`.
+
+Each list offers five columns from the same study, with a score. These come from the last phase of Initialise, which guessed which columns look like an identifier and a date. Both lists start on **— none —**, so nothing is recorded unless you choose.
+
+If your study has one row per participant and no visit dates, leave both lists on **— none —**, or click the switch to turn the section grey. Like the AfPO switch, this switch is not remembered after a page reload.
+
+## Writing a transformation
+
+A study rarely stores a value in exactly the form the codebook wants. A **transformation** is the rule that converts each value. You write the rule once and the tool applies it to every row when you download the harmonised data in Step 5.
+
+Click the line **Transformation** to open the section. While it is closed, the line shows what is set, for example `— none configured` or `— Direct: x*2.2046`.
+
+There are two kinds, chosen in the **Type:** list.
+
+| Type | Use it for | What you write |
+|---|---|---|
+| **Direct** | Numbers that need arithmetic, such as a change of unit. Also for copying a value unchanged | A small formula in the **Expression:** box, where `x` stands for the original value |
+| **Categorical** | Codes or categories that need recoding into other codes or words | A lookup table in the **Mapping:** box |
+
+### Direct: a formula with x
+
+In the formula, the letter `x` stands for the value in one row. The tool works the formula out once for every row.
+
+**What is allowed.** Only the letter `x`, numbers, brackets, and the four signs `+` `-` `*` `/` (plus, minus, times, divided by). Nothing else. There are no powers, no functions such as rounding or logarithms, and no other names.
+
+**Source type and Target type.** These two lists appear for the Direct type. They tell the tool how to read the original value and how to write the result.
+
+| Choice | Meaning | Example |
+|---|---|---|
+| **float** | A number that can have decimals | 71.5 |
+| **integer** | A whole number. As a target type it cuts the decimals off and does not round: 154.9 becomes 154 | 72 |
+| **string** | Text, kept exactly as it is | Kampala |
+| **boolean** | True or false. Avoid it for coded data: any value that is not empty, including 0, is read as True. Use a Categorical mapping for yes/no codes | True |
+
+Both lists start on **float**. If a value cannot be read as the source type, for example the word `unknown` in a column you declared as float, the result for that row is left blank.
+
+#### Worked example 1: change a unit
+
+Your study has `wt_lb`, body weight in pounds. The codebook wants kilograms. One pound is 0.45359 kg.
+
+- **Type:** Direct
+- **Source type:** float
+- **Target type:** float
+- **Expression:** `x*0.45359`
+
+A value of 150 becomes about 68.04.
+
+The other direction works the same way. If the study has kilograms and the codebook wants pounds, write `x*2.2046`. A value of 70 becomes about 154.32.
+
+#### Worked example 2: divide
+
+Age is stored in months and the codebook wants years. Write `x/12`. A value of 36 becomes 3.0. This is the example the tool itself shows in the empty box: **e.g. x/12**.
+
+Height in centimetres to metres is `x/100`. A value of 172 becomes 1.72.
+
+#### Worked example 3: a formula with brackets
+
+Temperature is stored in degrees Fahrenheit and the codebook wants Celsius. Write:
+
+```
+(x-32)*5/9
+```
+
+A value of 98.6 becomes about 37.0. The brackets make sure that 32 is taken away first.
+
+#### Worked example 4: copy the value unchanged
+
+Most variables need no calculation. The value only has to be copied into the codebook column. You have two ways to do that:
+
+- Leave **Expression:** empty. The tool copies each value and writes it as the **Target type**.
+- Or write just `x` in **Expression:**. This does the same and has one advantage: you can use **Preview** to check the result.
+
+In both cases, **set the Target type to fit the data**:
+
+| The column holds | Set Target type to | With Expression `x`, also set Source type to |
+|---|---|---|
+| Numbers with decimals, such as 71.5 | float | float |
+| Whole numbers or numeric codes, such as 1, 2, 3 | integer | integer |
+| Text, such as `Kampala` or `A+`, or dates written as text | string | string |
+
+<Aside type="caution" title="Text columns: change the Target type to string">
+The Target type starts on **float**, a number. If you map a text column and leave it on float, the tool tries to turn words into numbers when it builds the download, fails, and leaves those cells **blank**. For every variable whose values are text, open **Transformation**, set **Target type** to **string**, and then submit. The safest habit is to write `x` as the expression and press **Preview**, so that you can see the values come through.
+</Aside>
+
+### Categorical: a lookup table
+
+Choose **Categorical** in the **Type:** list. The Source type and Target type lists disappear and the box is now called **Mapping:**.
+
+A mapping is a list of pairs inside curly brackets. Each pair is: the original value, a colon, the new value. Pairs are separated by commas. Text goes inside quotation marks. The empty box shows the pattern:
+
+```
+{"1": "Male", "2": "Female"}
+```
+
+Read it as: where the study has 1, write Male. Where it has 2, write Female.
+
+#### Worked example 5: codes into words
+
+The study has `sex` with the values 1 and 2. The codebook wants the words Male and Female.
+
+- **Type:** Categorical
+- **Mapping:** `{"1": "Male", "2": "Female"}`
+
+#### Worked example 6: words into codes
+
+The study has `smoker` with Y and N. The codebook wants 1 and 0.
+
+- **Mapping:** `{"Y": 1, "N": 0}`
+
+#### Worked example 7: several values into one category
+
+The study has `educ` with five levels and the codebook has three.
+
+- **Mapping:** `{"none": "None", "primary": "Primary", "o-level": "Secondary", "a-level": "Secondary", "university": "Tertiary"}`
+
+Rules to remember for mappings:
+
+- **Any value that is not in your list becomes blank.** If the column also contains 9 for "unknown" and you want to keep it, add a pair for it, such as `"9": "Unknown"`.
+- **Spelling must match exactly**, including capital letters and spaces. `"male"` does not match `Male`.
+- **Write the left side exactly as the value looks in the Preview.** A code can be shown as `1.0` and not `1`, which happens when the column has empty cells. In that case write `{"1.0": "Male", "2.0": "Female"}`.
+- **A mapping can be at most 500 characters long.** Anything after that is cut off when you save, which breaks the mapping. For a long list of categories, recode the column in your own data before you upload it.
+
+### Check it with Preview
+
+Never save a transformation without testing it. The **Preview** button applies your rule to the example values of this variable, up to ten of them, and shows the result. It changes nothing.
+
+<Steps>
+
+1. Write the expression or mapping, then click somewhere outside the box
+
+   For the Direct type, the tool checks the formula as soon as you leave the box.
+
+   <div class="see">
+
+   **You should see**
+
+   **✓ Valid** in green, next to the Preview button.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   A red **✗** followed by the reason. The messages you can meet:
+
+   | You wrote | Message | What to do |
+   |---|---|---|
+   | `x**2` or `x^2` | `Operator not allowed: Pow. Only +, -, *, / are supported.` (for `^` it says `BitXor` in place of `Pow`) | Powers are not available. Write `x*x` |
+   | `weight*2.2046` | `Name not allowed: weight. Only 'x' is permitted.` | Use the letter `x` for the value, whatever the column is called |
+   | `round(x/12)` | `Unsupported expression node: Call` | Functions are not available. Remove it |
+   | `x*` or `(x-32*5/9` | `Syntax error:` followed by details | The formula is incomplete. Look for a missing number or bracket |
+
+   A mapping of the Categorical type is not checked this way. Use Preview to test it.
+
+   </div>
+
+2. Click Preview
+
+   <div class="see">
+
+   **You should see**
+
+   On the right, under the heading **Preview**, a table with two columns: **Original** and **Transformed**. Below it is a line such as **Transformed 10/10 · 0 blanks**.
+
+   For `x*0.45359` it looks like this:
+
+   | Original | Transformed |
+   |---|---|
+   | 150 | 68.0385 |
+   | 182.5 | 82.780175 |
+   | 121 | 54.88439 |
+
+   Results can show a long tail of decimals, such as 68.03849999999999. That is normal for computer arithmetic and the value is correct.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *Some rows show "—" under Transformed, and the line counts blanks, for example **Transformed 7/10 · 3 blanks**.* Those values could not be converted. For Direct: the original is not a number, or the Source type is wrong. For Categorical: the value is not in your mapping, or is spelled differently. Compare the Original column with what you typed.
+   - *Every row shows "—".* For Direct, check the Source type: text read as float gives blanks. For Categorical, the mapping itself is probably malformed: check the curly brackets at both ends, the colon in each pair, the commas between pairs, and the quotation marks.
+   - *The red line "Could not preview this transformation. Check the expression and the example data."* The tool could not run the preview at all. Check the expression, then try again.
+   - *The Preview button is pale.* Either the box is empty, or this variable has no example data. Without example data you cannot preview.
+   - *The right side still says "Enter an expression and click Preview."* Any change to the expression, the type or the codebook match clears the old preview. Click **Preview** again.
+
+   </div>
+
+3. Close the section, or leave it open, and carry on to Submit
+
+   The transformation is saved together with everything else when you press **Submit**. It is not saved on its own.
+
+</Steps>
+
+<Aside type="tip">
+The preview only uses the few example values on screen. A rare value further down the file, such as a stray `unknown`, will not show up. The download in Step 5 comes with a report that counts how many values of each variable could not be converted, so check it afterwards.
+</Aside>
+
+## Reopening a variable you already decided
+
+You can change your mind at any time. Decided variables are locked against accidental changes, so there is one extra click.
+
+<Steps>
+
+1. Find the variable
+
+   Set the status filter in the toolbar to the status the variable has now, for example **Successfully mapped**. Choose the variable in the **Select variable:** list.
+
+   <div class="see">
+
+   **You should see**
+
+   A grey box with a padlock and a line such as **Marked "Successfully mapped" — reviewing read-only.** Below it is a small table with what you saved: **Codebook match**, **Notes**, **Transformation** and **Patient ID / Date**. An empty item shows as "—". There is no Submit button.
+
+   </div>
+
+2. Click Reopen for edit
+
+   The button is under the table. The line below it explains: "Moves this variable back to "To do" so you can safely change its mapping."
+
+   <div class="see">
+
+   **You should see**
+
+   The status filter jumps to **To do** and the same variable opens in the normal form. Your earlier choices are still filled in: the codebook match, the notes, the transformation. Only the marking is back on **To do**.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   A red box with a message such as "Variable '…' not found in results" means the tool has no saved record for that variable. Reload the page and choose the study again.
+
+   </div>
+
+3. Change what you need, choose a marking, and press Submit
+
+   Until you submit again, the variable counts as **To do**, and it is left out of the download. Do not forget to choose the marking again.
+
+</Steps>
+
+## AfPO population mapping
+
+This part only concerns you if your study has a column for ethnic group, population, tribe or ancestry. Otherwise skip to [The audit trail](#the-audit-trail).
+
+**AfPO** is the African Population Ontology. An **ontology** is an agreed list of terms for one subject, where each term has one fixed name and one fixed identifier. AfPO does this for African population and ethnic group names. Mapping your values to AfPO means that "Baganda" in your study and "Ganda" in someone else's can be recognised as the same group, because both point to the same AfPO identifier.
+
+This step maps the **values** inside one column (the group names), not the column itself. It is optional and never blocks Submit.
+
+### When the section appears
+
+The section **AfPO Population Mapping** appears in the form, between Notes and Transformation, when both of these are true:
+
+1. The AfPO switch on the Initialise page is on. It is off by default. See [Step 3](../initialise/#afpo-populationethnicity-mapping-off-by-default).
+2. The codebook variable you chose in **Codebook match** has one of these words in its variable name: `ethnicity`, `ethnic`, `population`, `tribe`, `ancestry` or `race`.
+
+If only the second is true, you see this hint in its place: "This variable looks like population/ethnicity data — enable AfPO mapping on the Initialise page to map it against the ontology." Go to Initialise, click the switch, and come back. You do not need to run Initialise again.
+
+Under the heading, a small line tells you which version of the ontology is in use, in the form **Ontology:** followed by the version, and then either **· shipped with app** or **· refreshed** and a date. "Refreshed" means the tool fetched a newer version from the internet when it started.
+
+### Look up your values
+
+<Steps>
+
+1. Check the list of values
+
+   The box labelled **Ethnicity/population values found in this column (one per line):** is already filled with the different values from the example data. Add any other values you know are in the column, one per line. Remove lines that are not group names, such as `unknown`.
+
+2. Click Look up in AfPO
+
+   The button says **Looking up…** for a moment.
+
+   <div class="see">
+
+   **You should see**
+
+   One or two lists.
+
+   A green heading **Matched** with a table of the values that were found:
+
+   | Input Value | AfPO ID | Canonical Name | Matched Via | Confidence |
+   |---|---|---|---|---|
+   | your value | the identifier of the term in AfPO | the official name of the term in AfPO | exact, synonym or fuzzy | a percentage |
+
+   And an amber heading **Not found in AfPO — these are gaps**, with one line for each value that was not found.
+
+   </div>
+
+3. Read the Matched Via column
+
+   | Matched Via | Meaning | Confidence | What to do |
+   |---|---|---|---|
+   | **exact** | Your value is the official AfPO name. Capital letters are ignored | 100% | Nothing |
+   | **synonym** | Your value is an alternative name that AfPO lists for the term | 100% | Nothing |
+   | **fuzzy** | Your value is not in AfPO as written, but it is spelled very much like a name that is. The tool accepts a likeness of 85% or more | 85% to 100% | **Check it yourself.** Similar spelling does not prove it is the same group. Compare your value with the Canonical Name |
+
+</Steps>
+
+### Values that are not in AfPO: gaps
+
+A **gap** is a value that AfPO does not have yet. The ontology is maintained in public on **GitHub**, a website where projects keep their files and where anyone with a free account can post a request. A request is called an **issue**. The tool helps you to ask the AfPO maintainers to add your term.
+
+<Aside type="caution" title="The tool does not send anything by itself">
+Clicking **Submit to AfPO** opens a GitHub page in a new browser tab with the request already written. **You** then have to send it on that GitHub page, signed in with your own GitHub account. Until you do, nothing has been submitted.
+
+The request is public. It contains the term, the name of your study and the name of the variable. Check that you are allowed to make those public, and edit the text on the GitHub page if needed.
+</Aside>
+
+Each gap has its own line with these parts:
+
+- your value, on an amber background,
+- a box where you can **edit the term** before you submit, for example to correct a typing error in the data. The hint says: "You can edit the term below before submitting. Each gap is independent — submit in any order."
+- **Search existing**, which opens GitHub's search for that term in a new tab, so that you can look for earlier requests yourself,
+- **Submit to AfPO**.
+
+<Steps>
+
+1. Click Submit to AfPO
+
+   The button says **Checking GitHub…** The tool first asks GitHub whether somebody, from any installation of this tool, has already asked for this term. This is the duplicate check. It stops the maintainers from getting the same request many times.
+
+   <div class="see">
+
+   **You should see**
+
+   If no earlier request exists: a new browser tab opens on GitHub with a form already filled in. The title is **New term request:** followed by your term. The text names your study and variable, and has two places for you to complete: the suggested parent group, and references.
+
+   Back in the tool, the button now says **Already submitted ✓**.
+
+   </div>
+
+   <div class="wrong">
+
+   **If this goes wrong**
+
+   - *"Already requested on GitHub — see issue #…"* Somebody has asked for this term and the request is still open. No tab opens and you do not need to do anything. Click the issue number if you want to read it or add a comment.
+   - *"A request for this term was already filed and closed — check issue #… before resubmitting."* An earlier request exists and has been dealt with. It may have been accepted, in which case the term will be in a newer version of AfPO, or declined. Read the issue first. If you still want to ask, click **Submit anyway**.
+   - *"Could not verify against GitHub (rate-limited or offline) — submitted without a live duplicate check."* The tool could not reach GitHub, or GitHub allows only a few such checks per minute and the limit was reached. The tab opens anyway. Use **Search existing** to look for duplicates yourself before you send the request.
+   - *No tab opened, or an empty tab opened and closed.* Your browser blocked the new tab. Allow pop-up windows for the tool's address and see [Not there? Re-check](#not-there-re-check) below.
+
+   </div>
+
+2. Finish the request on GitHub
+
+   In the new tab, sign in to GitHub if it asks. Complete the two open lines if you can, then press GitHub's button to create the issue.
+
+3. Come back to the tool and carry on
+
+   Repeat for the other gaps, in any order. Then finish the variable as usual and press **Submit** at the bottom of the form.
+
+</Steps>
+
+### Not there? Re-check
+
+The tool marks a term as **Already submitted ✓** at the moment it opens the GitHub tab. It cannot see whether you really sent the request. If you closed the tab without sending, or the tab never opened, the mark is wrong, and it would stop you from trying again.
+
+The button **Not there? Re-check** appears next to every term marked as already submitted. Click it and the tool asks GitHub afresh. The button says **Re-checking…** and then one of these lines appears:
+
+| Line | Meaning |
+|---|---|
+| **Re-check confirmed no matching issue on GitHub — you can submit this term now.** | Nothing was ever sent. The mark is removed and **Submit to AfPO** works again |
+| **Re-check confirmed an open issue exists — see issue #… . Still blocked.** | The request is on GitHub. Nothing more to do |
+| **Re-check found a closed issue — see issue #… . Treating this term as already requested.** | A request existed and was closed. Read it |
+| **Could not verify against GitHub (rate-limited or offline) — try "Search existing" above, or retry shortly.** | GitHub could not be reached. Wait a minute and try again |
+
+If you looked the same term up in an earlier session, the line may also say **Already submitted to AfPO on** followed by a date, with a link to the **existing issues**. That is the tool's own memory of the earlier click.
+
+### What is saved
+
+When you press **Submit** for the variable, the result of the lookup is saved with it: which values matched which AfPO identifiers, and which values were gaps. Both appear in the mapping summary that you download in Step 5. The lookup does not change the data values themselves.
+
+If you reopen the variable later and submit again without running the lookup again, the earlier AfPO result is kept.
+
+## The audit trail
+
+An **audit trail** is a record that cannot be quietly rewritten: a list of every change, in order, with the time and the person. It lets you, a colleague or a reviewer check later how each mapping came about.
+
+**Every time you press Submit, one entry is written.** That includes drafts saved with the marking **To do**, and changes to a variable you reopened.
+
+To look at it, scroll to the bottom of the page and click **Audit trail (last 5 writes)**. The five most recent entries for this study open as dark boxes of text. If you have not saved anything yet, it says **No audit entries yet.**
+
+Each entry is shown in a plain technical format with one item per line. The items you will want to read:
+
+| Item | What it holds |
+|---|---|
+| `timestamp` | The date and time of the save, in UTC (world time, not your local time) |
+| `study` and `study_var` | Which study and which variable |
+| `operator` | The name from the **Operator name (audit)** box. It is empty if you did not type one |
+| `codebook_var` | The codebook variable you chose |
+| `marked` | The status you gave |
+| `notes` | Your note |
+| `previous` | Everything that was saved for this variable before this save |
+| `new` | Everything that is saved now |
+
+Because each entry holds both `previous` and `new`, you can see exactly what a change replaced. Clicking **Reopen for edit** does not write an entry of its own. The next Submit does.
+
+The page only shows the last five. The full record is kept with your work. The audit trail is deleted only by **Clear Workspace** on the Initialise page, or when the study itself is deleted.
+
+## Tips for working through a large study
+
+- **Type your operator name first**, every session. It is easy to forget and cannot be added to old entries.
+- **Start with By difficulty.** The first screens are variables with a Strong score. For most of them you read the description, look at the example values, choose **Successfully mapped** and press **Submit**. This clears a large share of the study quickly.
+- **Do not get stuck.** When a variable needs a question answered by somebody else, choose **Marked to reconsider**, write the question in **Notes**, submit, and move on. At the end, set the status filter to **Marked to reconsider** to see them all together.
+- **Use Marked unmappable freely.** A study always has columns the codebook does not cover. Marking them is a decision, and it is what gets the progress line to the end.
+- **Let the example values overrule the name.** Units, codes and odd values show up there, not in the variable name.
+- **Preview every transformation.** It takes one click and catches most mistakes.
+- **Watch for (used).** If the match you want is already used by another variable, one of the two decisions is wrong, or the two columns measure the same thing and you must pick one.
+- **You can stop at any time.** Every Submit is saved at once. Close the browser, come back tomorrow, choose the study again, and the **To do** list holds exactly what is left.
+- **Do a review pass at the end.** Set the filter to **Successfully mapped** and step through the list once. It is read-only, so you cannot break anything by looking.
+- **Work on one study at a time.** Finish it, download it, then choose the next study in the **Study:** list.
+
+## What to do next
+
+When the progress line shows that every variable has been decided, for example **40 / 40 variables mapped overall**, and the **To do** view shows "No variables left in "To do" — nice work. Switch the status filter above to review other variables.", the study is finished.
+
+Go on to [Step 5: Download Results](../download-results/) to get the harmonised data, the summary of your mappings and the report that tells you how many values were converted.
+
+You do not have to finish a study before you download. Whatever is marked **Successfully mapped** at that moment is included.

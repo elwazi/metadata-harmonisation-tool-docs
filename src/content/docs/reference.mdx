@@ -1,0 +1,82 @@
+---
+title: Reference
+description: Where developers and curious readers can find the technical documents, the source code, the API description and the build-from-source instructions.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { REPO_URL } from '../../site.mjs';
+
+This guide explains how to use the tool. This page points to the technical material for people who want to know how the tool is built, change it, or connect other software to it. You do not need anything here to use the tool.
+
+All of it lives in the tool's <a href={REPO_URL}>repository on GitHub</a>. A repository is the online folder that holds a project's source code and documents.
+
+## Documents in the repository
+
+| Document | What it covers |
+|---|---|
+| <a href={`${REPO_URL}/blob/main/README.md`}>README</a> | The overview: what the tool does, the technology, the layout of the source code, both ways of running it with Docker, running it without Docker for development, the list of API addresses, the audit trail, and security notes |
+| <a href={`${REPO_URL}/blob/main/docs/docker.md`}>docs/docker.md</a> | Running with Docker in detail: network access, where data lives, backup and restore, going back to an older version, the AfPO ontology updates, other AI providers, troubleshooting |
+| <a href={`${REPO_URL}/blob/main/docs/input-file-format.md`}>docs/input-file-format.md</a> | The exact columns, size limits and format of the codebook, the study variables file, the example data and the context PDF, with the REDCap conversion |
+| <a href={`${REPO_URL}/blob/main/docs/script-export.md`}>docs/script-export.md</a> | The downloadable Python script that transforms a full dataset: options, report, error codes, and how it is kept identical to the tool |
+| <a href={`${REPO_URL}/blob/main/SECURITY.md`}>SECURITY.md</a> | The security policy: how to report a security problem privately, and what to do first in an incident |
+| <a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>CHANGELOG.md</a> | What changed in each version |
+| <a href={`${REPO_URL}/blob/main/ACCESS.md`}>ACCESS.md</a> | The access rules: which kinds of request may reach which data, and how the tool tells its own pages apart from other websites and other computers |
+
+The description of the API, the details of the audit trail and the development setup are in the README and in the <a href={`${REPO_URL}/tree/main/docs`}>docs folder</a>. These documents are being reorganised, so if a link above no longer opens, start from the <a href={`${REPO_URL}/blob/main/README.md`}>README</a> or browse the <a href={`${REPO_URL}/tree/main/docs`}>docs folder</a>.
+
+## The technology
+
+| Layer | Technology |
+|---|---|
+| Frontend (the pages) | React 19, TanStack Start and Router, TanStack Query, Zustand, Tailwind v4, react-joyride for the guided tour |
+| Backend (the working part) | FastAPI, Python 3.12, Pydantic v2, Pandas |
+| AI providers | Ollama (local), vLLM (self-hosted, OpenAI-compatible), OpenAI, Anthropic, Azure OpenAI. The chat model and the embedding model are configured separately and can use different providers |
+| Matching | Cosine similarity between embeddings, weighted 0.8 for the description and 0.2 for the variable name |
+| Ontology matching | Exact, then synonym, then fuzzy (rapidfuzz) lookup against the AfPO `.obo` ontology file |
+| Storage | Uploaded files in ordinary folders, and one SQLite database for mappings, the audit trail and the AfPO gap log |
+
+## Building from source
+
+The [Install and run](../install/) page uses ready-made images, which is the right choice for almost everyone. The README calls that "Way 1". "Way 2" builds the tool on your own computer from the source code. It is slower, because it downloads and compiles the packages the tool is made of, but it needs nothing from Docker Hub and lets you read or change the code.
+
+You need Docker Desktop running, and Git, the program that downloads repositories.
+
+<Code code={`git clone ${REPO_URL}.git
+cd metadata-harmonisation-tool-app
+docker compose up`} lang="sh" />
+
+Run the last command from inside the cloned folder: `docker compose` looks for the file `docker-compose.yml` in the folder you are in. When the line `[ollama-entrypoint] models ready — serving.` appears, the tool is at `http://localhost:8080`.
+
+Things to know if you use this way:
+
+- **Commands lose the `-f` part.** Everywhere this guide says `docker compose -f docker-compose.hub.yml ...`, a source build uses plain `docker compose ...`, for example `docker compose down`.
+- **The two ways cannot run together.** Both use ports 8000 and 8080. Stop one before you start the other.
+- **They are separate installations.** Each keeps its own copy of the AI models and its own `harmonisation-data` folder next to its own compose file. To carry your work from one to the other, stop both and copy the `harmonisation-data` folder across before you start.
+- **The backup scripts are already there**, in the `scripts` folder of the clone. See [Your data and backups](../data-and-backups/).
+
+To run the backend and frontend directly, with no Docker, for development work, see the "Running locally" section of the <a href={`${REPO_URL}/blob/main/README.md`}>README</a>. It needs Python 3.10 or newer, Node.js 18 or newer, and an AI provider.
+
+## The interactive API page
+
+The backend describes its own API. While the tool is running, open this address on the same computer:
+
+<Code code="http://localhost:8000/docs" lang="txt" />
+
+The page lists every address the backend answers, grouped by area (codebook, studies, initialise, mappings, AI configuration, AfPO, download), with the inputs each one takes and the answers it gives. You can try a request from the page. Requests made there act on your real data: a delete really deletes.
+
+The main addresses are also listed in the "API overview" table of the <a href={`${REPO_URL}/blob/main/README.md`}>README</a>.
+
+## Known limitation: the API has no login
+
+The tool has no user accounts and the API asks for no password. Anyone who can reach ports 8000 and 8080 can read, download, change and delete everything in the tool, including participant data.
+
+For that reason the tool listens on your own computer only by default. **Do not expose it beyond your own computer or a network you trust**, and never forward its ports to the internet. The protections that are in place, and the settings `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS` that open the tool to a network on purpose, are explained in [Your data and backups](../data-and-backups/#who-can-reach-the-tool). The <a href={`${REPO_URL}/issues`}>issue list</a> on GitHub tracks the work on this gap.
+
+## Reporting problems
+
+- Something does not work: see [Troubleshooting](../troubleshooting/), then open an <a href={`${REPO_URL}/issues`}>issue</a>. Never include participant data.
+- A security weakness: follow the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>. Do not open a public issue.
+
+## Licence
+
+The tool is released under the MIT licence, a short and permissive open-source licence. You may use, copy, change and share the software, including for commercial work, as long as the licence text stays with it. It comes with no warranty.
