@@ -32,12 +32,17 @@
 
 }
 
-/* No left menu on wide screens: the strip across the top replaces it.
+/* No left menu on wide screens: the list of stops replaces it.
    On phones the same menu still opens from the button in the header. */
 @media (min-width: 50em) {
   nav.sidebar { display: none; }
   html[data-has-sidebar] { --sl-content-inline-start: 0rem; }
   html[data-has-sidebar] .header { padding-inline-end: var(--sl-nav-pad-x); }
+}
+/* Wide screens: leave a column on the left for the list of stops (see Banner.astro). */
+:root { --mht-rail-width: 14rem; }
+@media (min-width: 72em) {
+  html[data-has-sidebar] { --sl-content-inline-start: var(--mht-rail-width); }
 }
 
 .sl-markdown-content h2 {
