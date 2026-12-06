@@ -46,7 +46,7 @@
      gaps between them. Any spare width goes to the outer edges (--mht-side),
      never between the columns. */
   html[data-has-sidebar] {
-    --mht-block-width: 84rem;
+    --mht-block-width: 94rem;
     --mht-side: max(0px, (100vw - var(--mht-block-width)) / 2);
     --mht-text-start: calc(var(--mht-side) + var(--mht-rail-width));
   }
@@ -139,5 +139,5 @@ kbd {
 }
 
 /* Reading pages stay narrow for comfortable line length; the home page is wide. */
-html[data-has-sidebar] { --sl-content-width: 46rem; }
+html[data-has-sidebar] { --sl-content-width: 56rem; }
 html:not([data-has-sidebar]) { --sl-content-width: 72rem; }
