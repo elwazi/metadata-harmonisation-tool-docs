@@ -42,7 +42,21 @@
 /* Wide screens: leave a column on the left for the list of stops (see Banner.astro). */
 :root { --mht-rail-width: 14rem; }
 @media (min-width: 72em) {
-  html[data-has-sidebar] { --sl-content-inline-start: var(--mht-rail-width); }
+  /* Stops, text and "On this page" sit together as one centred block with fixed
+     gaps between them. Any spare width goes to the outer edges (--mht-side),
+     never between the columns. */
+  html[data-has-sidebar] {
+    --mht-block-width: 84rem;
+    --mht-side: max(0px, (100vw - var(--mht-block-width)) / 2);
+    --mht-text-start: calc(var(--mht-side) + var(--mht-rail-width));
+  }
+  html[data-has-sidebar] .main-frame {
+    padding-inline-start: var(--mht-text-start);
+    padding-inline-end: var(--mht-side);
+  }
+  html[data-has-sidebar] .main-pane { width: calc(100% - var(--sl-sidebar-width)); }
+  html[data-has-sidebar] .right-sidebar-container { width: var(--sl-sidebar-width); }
+  html[data-has-sidebar] .main-pane .sl-container { margin-inline: auto; }
 }
 
 .sl-markdown-content h2 {

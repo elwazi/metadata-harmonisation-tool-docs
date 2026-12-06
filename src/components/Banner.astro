@@ -79,12 +79,11 @@ const current = stops.findIndex((s) => s.slug === id);
       position: fixed;
       top: var(--sl-nav-height);
       bottom: 0;
-      inset-inline-start: 0;
+      inset-inline-start: var(--mht-side, 0px);
       width: var(--mht-rail-width);
       margin: 0;
-      padding: 2rem 1rem 2rem 2rem;
+      padding: 2rem 1rem 2rem 1.5rem;
       border-bottom: 0;
-      border-inline-end: 1px solid var(--sl-color-hairline);
       overflow-x: visible;
       overflow-y: auto;
     }
