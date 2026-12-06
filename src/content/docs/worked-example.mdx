@@ -48,7 +48,7 @@ The sample files live in a folder called `example_data` in the tool's repository
 
    | Item | What it is |
    |---|---|
-   | `target_variables.csv` | A sample codebook with about 40 standard variables, such as `patient_id`, `sex`, `weight`, `smoking_status` and `systolic_blood_pressure` |
+   | `target_variables.csv` | A sample codebook with 43 standard variables, such as `patient_id`, `sex`, `weight`, `smoking_status` and `systolic_blood_pressure` |
    | `CH_SIB/` | A sample study with 20 variables and 10 rows of synthetic data. **This page uses this one** |
    | `ACE_Uganda/` | A second sample study with 14 variables and 10,000 rows of example clinic data. It has its own small codebook, `target_variables.csv`, inside the folder |
    | `AfPO_Uganda_Clinical/` | A third sample study with 12 variables, one of them a `tribe` column, for trying the optional AfPO population lookup. It also has its own codebook inside the folder |
@@ -209,12 +209,16 @@ You do not need to map all 20 variables for a practice run. Four are enough to s
 
 Open **Map Studies**, choose `CH_SIB` in the **Study:** list, and type your name in the **Operator name (audit)** box. Then work through these four variables. For each one: pick it under **Select variable:**, check or change the **Codebook match**, set the status to **Successfully mapped**, and click **Submit**.
 
-| Study variable | What it is | Codebook match to choose | Transformation |
-|---|---|---|---|
-| `pt` | Patient ID, for example `FAKE2190` | `patient_id` | None |
-| `age` | Age in years, for example `64` | `age_enrolment` | None |
-| `wt` | Weight, for example `78.6` | `weight` | None |
-| `sbsmk` | Smoking status as a letter code: `F`, `S` or `N` | `smoking_status` | Type **Categorical**, with the mapping below |
+| Study variable | What it is | Line to choose in **Codebook match** | Codebook variable that line stands for | Transformation |
+|---|---|---|---|---|
+| `pt` | Patient ID, for example `FAKE2190` | **Patient Identifier** | `patient_id` | Set **Source type** and **Target type** to **string** (see below) |
+| `age` | Age in years, for example `64` | **Age-Years** | `age_enrolment` | None |
+| `wt` | Weight, for example `78.6` | **Body Weight** | `weight` | None |
+| `sbsmk` | Smoking status as a letter code: `F`, `S` or `N` | **Smoking Status** | `smoking_status` | Type **Categorical**, with the mapping below |
+
+The **Codebook match** list shows each codebook variable by its description and a score, for example `Patient Identifier — 81%`, not by its variable name. The scores on your computer may differ a little.
+
+For `pt`, click **Transformation** to open that section, and change both **Source type** and **Target type** from **float** to **string**. Leave **Expression:** empty. This step matters: `pt` holds text such as `FAKE2190`, and the two lists start on **float**, which means a number. If you leave them on float, the tool cannot turn the text into a number and the `patient_id` column in your download comes out empty, even though the report counts it as a success.
 
 For `sbsmk`, choose the type **Categorical** and enter this in the **Mapping:** box. It is a lookup table: the letter on the left of each colon is replaced by the word on the right.
 
@@ -222,7 +226,7 @@ For `sbsmk`, choose the type **Categorical** and enter this in the **Mapping:** 
 {"F": "Former", "S": "Smoker", "N": "Never"}
 ```
 
-Click **Preview** to see the original and transformed values side by side before you submit.
+Click **Preview** to see the original and transformed values side by side before you submit. The preview shows `F` becoming `Former`, `S` becoming `Smoker` and `N` becoming `Never`, with the line **Transformed 3/3 · 0 blanks** under it.
 
 <div class="see">
 
@@ -272,9 +276,11 @@ Detail for this step: [Step 5: Download Results](../steps/download-results/).
 
    **You should see**
 
-   A table with 10 rows and four columns named after the codebook: `patient_id`, `age_enrolment`, `weight` and `smoking_status`. In `smoking_status`, three rows read `Former`, `Smoker` and `Never`. The other seven rows are empty in that column, because the sample data has no smoking code for those participants.
+   A table with 10 rows and four columns named after the codebook: `patient_id`, `smoking_status`, `age_enrolment` and `weight`. The first row reads `FAKE2190`, `Former`, `64.0`, `78.6`. Ages are written with `.0` on the end because the age column was left on the number type float. In `smoking_status`, the first three rows read `Former`, `Smoker` and `Never`. The other seven rows are empty in that column, because the sample data has no smoking code for those participants.
 
-   Open `validation_report.txt` in the same folder. It lists the four variables with their success counts, and warns that `pt`, `age` and `wt` had no transformation and were copied through.
+   If the `patient_id` column is empty, the types for `pt` were left on float. Go back to **Map Studies**, switch the status filter to **Successfully mapped**, pick `pt`, click **Reopen for edit**, set both types to **string** as described in Step 4, and submit again.
+
+   Open `validation_report.txt` in the same folder. It lists the four variables, each with `success=10, errors=0`, and warns that `pt`, `age` and `wt` had no transformation and were copied through.
 
    </div>
 
