@@ -40,13 +40,13 @@
   html[data-has-sidebar] .header { padding-inline-end: var(--sl-nav-pad-x); }
 }
 /* Wide screens: leave a column on the left for the list of stops (see Banner.astro). */
-:root { --mht-rail-width: 15rem; }
+:root { --mht-rail-width: 18rem; }
 @media (min-width: 72em) {
   /* Stops, text and "On this page" sit together as one centred block with fixed
      gaps between them. Any spare width goes to the outer edges (--mht-side),
      never between the columns. */
   html[data-has-sidebar] {
-    --mht-block-width: 94rem;
+    --mht-block-width: 80rem;
     --mht-side: max(0px, (100vw - var(--mht-block-width)) / 2);
     --mht-text-start: calc(var(--mht-side) + var(--mht-rail-width));
   }
@@ -54,8 +54,10 @@
     padding-inline-start: var(--mht-text-start);
     padding-inline-end: var(--mht-side);
   }
-  html[data-has-sidebar] .main-pane { width: calc(100% - var(--sl-sidebar-width)); }
-  html[data-has-sidebar] .right-sidebar-container { width: var(--sl-sidebar-width); }
+  /* The page's sections are in the left menu here, so the right-hand
+     "On this page" column is not shown. */
+  html[data-has-sidebar] .main-pane { width: 100%; }
+  html[data-has-sidebar] .right-sidebar-container { display: none; }
   html[data-has-sidebar] .main-pane .sl-container { margin-inline: auto; }
 }
 

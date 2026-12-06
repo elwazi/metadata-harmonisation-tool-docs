@@ -1,30 +1,70 @@
 ---
 import Default from '@astrojs/starlight/components/Banner.astro';
-import { stops } from '../roadmap.mjs';
+import { stops, more } from '../roadmap.mjs';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const { id } = Astro.locals.starlightRoute;
+const { id, toc } = Astro.locals.starlightRoute;
 const isHome = id === '' || id === 'index';
 const current = stops.findIndex((s) => s.slug === id);
+// The sections of the page being read; they unfold under its entry in the menu.
+const sections = (toc?.items ?? []).filter((h) => h.slug !== '_top');
 ---
 
 {!isHome && (
-  <nav class="tracker" aria-label="Where you are in the guide">
+  <nav class="tracker" aria-label="Contents of the guide">
     <p class="rail-title">The guide, in order</p>
-    <ol>
+    <ol class="stops">
       {stops.map((s, i) => (
         <li class:list={{ current: i === current, done: current > -1 && i < current }}>
-          <a href={`${base}/${s.slug}/`} aria-current={i === current ? 'step' : undefined}>
+          <a class="stop" href={`${base}/${s.slug}/`} aria-current={i === current ? 'page' : undefined}>
             <span class="mark" aria-hidden="true">{s.mark}</span>
             <span class="short">{s.short}</span>
             <span class="name">{s.short.replace(/^\d+\s/, '')}</span>
           </a>
+          {i === current && sections.length > 0 && (
+            <ul class="subs">
+              {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ul>
+          )}
         </li>
       ))}
     </ol>
+
+    <p class="rail-title second">Look things up</p>
+    <ul class="more">
+      {more.map((m) => (
+        <li class:list={{ current: m.slug === id }}>
+          <a class="page" href={`${base}/${m.slug}/`} aria-current={m.slug === id ? 'page' : undefined}>{m.title}</a>
+          {m.slug === id && sections.length > 0 && (
+            <ul class="subs">
+              {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
   </nav>
 )}
 <Default />
+
+<script>
+  // Mark the section being read in the side menu as the page scrolls.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.tracker .subs a')];
+  if (links.length) {
+    const heads = links
+      .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+      .filter((h): h is HTMLElement => !!h);
+    const update = () => {
+      let active = -1;
+      heads.forEach((h, i) => {
+        if (h.getBoundingClientRect().top < 140) active = i;
+      });
+      links.forEach((a, i) => a.classList.toggle('reading', i === active));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
 
 <style>
   .tracker {
@@ -33,55 +73,56 @@ const current = stops.findIndex((s) => s.slug === id);
     border-bottom: 1px solid var(--sl-color-hairline);
     overflow-x: auto;
   }
-  ol {
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  a { text-decoration: none; }
+
+  /* Narrow screens: a strip of the stops across the top. The sections of the
+     page stay in Starlight's own "On this page" menu there. */
+  .stops {
     display: flex;
     align-items: center;
-    list-style: none;
     margin: 0 auto;
-    padding: 0;
     max-width: var(--sl-content-width);
     width: max-content;
     min-width: min(100%, var(--sl-content-width));
   }
-  li {
+  .stops > li {
     display: flex;
     align-items: center;
     white-space: nowrap;
   }
-  li + li::before {
+  .stops > li + li::before {
     content: '';
     width: 1.5rem;
     height: 2px;
     margin: 0 0.5rem;
     background: var(--mht-line-quiet);
   }
-  li.done + li::before,
-  li.done::before {
+  .stops > li.done + li::before,
+  .stops > li.done::before {
     background: var(--sl-color-accent);
   }
-  a {
+  .stop {
     display: block;
     padding: 0.3rem 0.85rem;
     border: 1px solid var(--mht-line-quiet);
     border-radius: 999px;
     font-size: var(--sl-text-sm);
     color: var(--sl-color-gray-2);
-    text-decoration: none;
     background: var(--sl-color-bg);
   }
-  a:hover { border-color: var(--sl-color-accent); color: var(--sl-color-text-accent); }
-  li.done a { border-color: var(--sl-color-accent); color: var(--sl-color-text-accent); }
-  li.current a {
+  .stop:hover { border-color: var(--sl-color-accent); color: var(--sl-color-text-accent); }
+  li.done > .stop { border-color: var(--sl-color-accent); color: var(--sl-color-text-accent); }
+  li.current > .stop {
     border-color: var(--sl-color-accent);
     background: var(--sl-color-accent);
     color: #fff;
     font-weight: 600;
   }
+  .mark, .name, .rail-title, .subs, .more { display: none; }
 
-  .mark, .name, .rail-title { display: none; }
-
-  /* Wide screens: the stops run down the left side as the same red line
-     with round marks that the home page uses. */
+  /* Wide screens: one table of contents down the left side. The stops are the
+     home page's red line; the page being read unfolds to show its sections. */
   @media (min-width: 72em) {
     .tracker {
       position: fixed;
@@ -90,9 +131,9 @@ const current = stops.findIndex((s) => s.slug === id);
       inset-inline-start: var(--mht-side, 0px);
       width: var(--mht-rail-width);
       margin: 0;
-      padding: 2.5rem 1rem 2rem 1.5rem;
+      padding: 2.5rem 1rem 3rem 1.5rem;
       border-bottom: 0;
-      overflow-x: visible;
+      overflow-x: hidden;
       overflow-y: auto;
     }
     .rail-title {
@@ -104,23 +145,28 @@ const current = stops.findIndex((s) => s.slug === id);
       text-transform: uppercase;
       color: var(--sl-color-gray-3);
     }
-    ol {
+    .rail-title.second {
+      margin-top: 2.25rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--sl-color-hairline);
+    }
+    .stops {
       display: block;
       margin: 0;
       width: auto;
       min-width: 0;
       max-width: none;
     }
-    li {
+    .stops > li {
       display: block;
       position: relative;
       padding-bottom: 1.1rem;
       white-space: normal;
     }
-    li:last-child { padding-bottom: 0; }
-    li + li::before { content: none; }
+    .stops > li:last-child { padding-bottom: 0; }
+    .stops > li + li::before { content: none; }
     /* The line from one stop down to the next: red once you have passed it. */
-    li:not(:last-child)::after {
+    .stops > li:not(:last-child)::after {
       content: '';
       position: absolute;
       left: calc(1.125rem - 1px);
@@ -129,10 +175,10 @@ const current = stops.findIndex((s) => s.slug === id);
       width: 2px;
       background: var(--mht-line-quiet);
     }
-    li.done:not(:last-child)::after { background: var(--sl-color-accent); }
-    a,
-    li.done a,
-    li.current a {
+    .stops > li.done:not(:last-child)::after { background: var(--sl-color-accent); }
+    .stop,
+    li.done > .stop,
+    li.current > .stop {
       display: flex;
       align-items: center;
       gap: 0.85rem;
@@ -167,8 +213,35 @@ const current = stops.findIndex((s) => s.slug === id);
       color: #fff;
       box-shadow: 0 0 0 4px var(--sl-color-accent-low);
     }
-    li.current a { font-weight: 700; color: var(--sl-color-white); }
-    a:hover .name { color: var(--sl-color-text-accent); text-decoration: underline; }
-    a:hover .mark { border-color: var(--sl-color-accent); }
+    li.current > .stop,
+    li.current > .page { font-weight: 700; color: var(--sl-color-white); }
+    .stop:hover .name,
+    .page:hover { color: var(--sl-color-text-accent); text-decoration: underline; }
+    .stop:hover .mark { border-color: var(--sl-color-accent); }
+
+    /* The sections of the page being read. */
+    .subs {
+      display: block;
+      margin: 0.6rem 0 0.35rem;
+      padding-inline-start: 3.1rem;
+    }
+    .more .subs { padding-inline-start: 0.85rem; border-inline-start: 2px solid var(--sl-color-hairline); }
+    .subs li + li { margin-top: 0.5rem; }
+    .subs a {
+      display: block;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      color: var(--sl-color-gray-3);
+    }
+    .subs a:hover { color: var(--sl-color-text-accent); }
+    .subs a.reading { color: var(--sl-color-text-accent); font-weight: 600; }
+
+    .more { display: block; }
+    .more > li + li { margin-top: 0.8rem; }
+    .page {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--sl-color-gray-2);
+    }
   }
 </style>
