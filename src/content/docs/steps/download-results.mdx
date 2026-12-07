@@ -87,7 +87,7 @@ A button that is pale and does not react to a click is *disabled*: the tool has 
 |---|---|---|
 | `study_var` | The variable's name in your study | `wt` |
 | `codebook_var` | The codebook variable you matched it to | `weight` |
-| `confidence` | Kept for the match score. In the current version it is always empty; the score is shown on the Map Studies page only | (empty) |
+| `confidence` | The match score, from 0 to 100, that the AI gave the codebook variable you chose. Empty when you chose a variable the AI did not suggest, and for mappings saved with a version older than 0.8.26 | `48` |
 | `notes` | The text you typed in the **Notes** box | `Recorded in kg` |
 | `marked` | The status you gave the variable: `To do`, `Successfully mapped`, `Marked to reconsider` or `Marked unmappable` | `Successfully mapped` |
 
@@ -99,7 +99,9 @@ After those come extra columns. An extra column is left out of the file when it 
 | `transformation_instructions` | The expression or lookup table you entered, for example `x/12` or `{"1": "Male", "2": "Female"}` |
 | `source_dtype`, `target_dtype` | The data types you chose for a Direct transformation, before and after |
 | `patient_id_var` | The study column that holds the patient identifier for this variable |
+| `patient_id_confidence` | The match score of that patient identifier column, when you picked one the AI suggested |
 | `date_var` | The study column that holds the date for this variable |
+| `date_confidence` | The match score of that date column, when you picked one the AI suggested |
 | `afpo_values_mapped`, `afpo_values_gaps` | For population or ethnicity variables: the values that were matched to AfPO terms, and the values that had no match |
 
 The rows are ordered with the variable you changed most recently at the top.
@@ -110,8 +112,8 @@ A small example of the first lines of such a file. The values are made up to sho
 
 ```
 study_var,codebook_var,confidence,notes,marked,transformation_instructions,transformation_type
-sbsmk,smoking_status,,,Successfully mapped,"{""F"": ""Former"", ""S"": ""Smoker"", ""N"": ""Never""}",Categorical
-wt,weight,,Recorded in kg,Successfully mapped,,
+sbsmk,smoking_status,43,,Successfully mapped,"{""F"": ""Former"", ""S"": ""Smoker"", ""N"": ""Never""}",Categorical
+wt,weight,48,Recorded in kg,Successfully mapped,,
 jobtyp,,,Not in the codebook,Marked unmappable,,
 ```
 

@@ -27,8 +27,7 @@ mht/
 ├── docker-compose.hub.yml     the file you downloaded
 └── harmonisation-data/        all of your work
     ├── input/                 the codebook and each study's uploaded files
-    ├── results/               files the tool produces while it works
-    ├── logs/                  the tool's own log files
+    ├── logs/                  the tool's error log (app.log)
     ├── db/                    the database (app.db)
     └── ontology-cache/        the downloaded AfPO term list
 ```
@@ -36,10 +35,11 @@ mht/
 | Folder | What is in it | Holds participant data? |
 |---|---|---|
 | `input/` | Your codebook. One sub-folder per study, named after the study, with the variables file, the example data CSV and the context PDF you uploaded, plus the working files the AI makes during Initialise (descriptions, embeddings, recommendations) | **Yes**, if you uploaded example data |
-| `results/` | Result files written by the tool | Possibly |
-| `logs/` | Messages the tool writes about what it did and what failed. Error entries record where the failure happened and its kind, not the content of your files | Not by design |
+| `logs/` | One file, `app.log`, with the warnings and errors of the tool. Each entry has the time, the step that failed and the kind of error, never the content of your files. It stays under about 4 MB, and **Clear Workspace** does not delete it. Send this file when you report a problem | Not by design |
 | `db/` | One database file, `app.db`. It holds every mapping decision, the audit trail (who saved which mapping and when), and the AfPO gap log (population values that had no match in the ontology) | Variable names, notes, operator names, and population values you looked up |
 | `ontology-cache/` | A copy of the AfPO ontology, fetched from GitHub | No |
+
+The log file exists from version 0.8.26. A copy that was first started with an older version also has an empty `results/` folder. Nothing uses it and you can ignore it.
 
 A *database* is a file built for storing many small records and finding them again quickly. You do not open `app.db` yourself. The tool reads and writes it.
 
@@ -57,7 +57,7 @@ A *database* is a file built for storing many small records and finding them aga
 | Restart the computer | Kept | Kept |
 | Update the tool (download the file, `pull`, `up`) | Kept | Kept |
 | Run `docker compose -f docker-compose.hub.yml down -v` | **Kept**. The folder is not a Docker volume, so this command does not touch it | Deleted. They download again at the next start |
-| Click **Clear Workspace** in the tool | **Deleted** | Kept |
+| Click **Clear Workspace** in the tool | **Deleted**, except the error log in `logs/` | Kept |
 | Delete the `harmonisation-data` folder yourself | **Deleted** | Kept |
 
 ## Back up your work

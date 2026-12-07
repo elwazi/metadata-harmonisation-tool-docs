@@ -78,7 +78,7 @@ UG0002,2024-09-12,M
 
 *Why it helps.* A variable name and a short description do not always say enough. When the AI can see that `sex` holds `M` and `F`, or that a column holds values such as `172.9`, it understands the variable better, and its suggested matches improve.
 
-**Context Document PDF (optional).** One PDF that describes the study. A PDF is the common document format with a name ending in `.pdf`. Good choices are the study protocol, the case report forms (CRFs, the forms the data was collected on), or a data dictionary (a document that lists and explains the variables). Consent forms rarely help.
+**Context Document PDF (optional).** One PDF that describes the study. A PDF is the common document format with a name ending in `.pdf`. Good choices are the study protocol, the case report forms (CRFs, the forms the data was collected on), or a data dictionary (a document that lists and explains the variables). Consent forms rarely help. Of a very long document, the tool reads the first 500 pages and at most 1,000,000 characters of text, and leaves out the rest.
 
 *Why it helps.* The AI reads this document to write descriptions for variables that have none. A variable called `q14b` with no description is close to impossible to match. With the form that shows question 14b, the AI can describe it properly.
 

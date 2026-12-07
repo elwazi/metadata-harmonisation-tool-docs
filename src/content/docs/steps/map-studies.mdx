@@ -206,7 +206,7 @@ If a line ends in **(used)**, another variable of this study is already mapped t
 
 4. Write a note, if there is something to remember
 
-   The **Notes** box is optional. Use it for anything a colleague, or you in three months, would need to know. For example: "Units not stated in protocol, assumed kg from value range" or "Ask data manager whether this is fasting glucose". A note can be up to 500 characters. A longer note is refused when you save, so shorten it.
+   The **Notes** box is optional. Use it for anything a colleague, or you in three months, would need to know. For example: "Units not stated in protocol, assumed kg from value range" or "Ask data manager whether this is fasting glucose". A note can be up to 500 characters. A counter under the box, such as `14 / 500`, shows how many you have used, and the box stops taking text at 500.
 
 5. Add a transformation, if the values need converting
 
@@ -368,7 +368,7 @@ Rules to remember for mappings:
 - **Any value that is not in your list becomes blank.** If the column also contains 9 for "unknown" and you want to keep it, add a pair for it, such as `"9": "Unknown"`.
 - **Spelling must match exactly**, including capital letters and spaces. `"male"` does not match `Male`.
 - **Write the left side exactly as the value looks in the Preview.** A code can be shown as `1.0` and not `1`, which happens when the column has empty cells. In that case write `{"1.0": "Male", "2.0": "Female"}`.
-- **A mapping can be at most 500 characters long.** A longer one is refused when you save. For a long list of categories, recode the column in your own data before you upload it.
+- **A mapping can be at most 500 characters long.** A counter under the box shows how many you have used, and the box stops at 500. For a long list of categories, recode the column in your own data before you upload it.
 
 ### Check it with Preview
 

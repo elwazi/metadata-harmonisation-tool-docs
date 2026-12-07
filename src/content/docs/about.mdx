@@ -150,7 +150,7 @@ This is what happens behind the terminal window when you run the `up` command fr
 1. Docker starts the Ollama container first.
 2. Ollama checks whether the two models are in its store. **The first time they are not**, so it downloads them. This is the long wait on a first start. After that the check takes a moment.
 3. Ollama prints `[ollama-entrypoint] models ready — serving.` From then on it waits for requests.
-4. Docker asks Ollama every five seconds whether it is ready. Only when the answer is yes does it start the working part, and after that the pages.
+4. Docker asks Ollama every five seconds whether both models are downloaded. Only when the answer is yes does it start the working part, and after that the pages. So the tool's page does not open while the models are still downloading. If the first download takes longer than about an hour, the `up` command stops waiting: run it again and the download carries on.
 5. When you click **Test Connection** in the tool, the working part asks Ollama whether each of the two models is there and ready, and shows you a green tick for each.
 6. When you click **Run Recommendation Engine**, the working part sends its requests to Ollama one after another and waits for each answer.
 

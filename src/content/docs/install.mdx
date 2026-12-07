@@ -194,7 +194,7 @@ Keep Docker Desktop running, and use the same terminal window.
 
    The terminal starts printing many lines and **does not give you your prompt back**. That is correct: this window is now running the tool. Leave it open for as long as you want to use the tool.
 
-   **The first time only**, the tool now downloads its two AI models: one that writes descriptions (`llama3.2:3b`) and one that compares meanings (`nomic-embed-text`). This is several more GB and can take 10 minutes or longer. They are stored on your computer and are not downloaded again.
+   **The first time only**, the tool now downloads its two AI models: one that writes descriptions (`llama3.2:3b`) and one that compares meanings (`nomic-embed-text`). This is several more GB and can take 10 minutes or longer. They are stored on your computer and are not downloaded again. The tool's page does not open until both models are there. On a slow connection the command can stop by itself after about an hour of waiting: run the same command again and the download carries on where it stopped.
 
    <div class="see">
 
@@ -244,7 +244,7 @@ Keep Docker Desktop running, and use the same terminal window.
    **If this goes wrong**
 
    - *The browser says "This site can't be reached" or "Unable to connect".* The tool is not running yet. Look at the terminal: has the `models ready — serving.` line appeared? If the terminal shows your prompt, the tool has stopped; run step 4 again.
-   - *The page opens but the tool says "AI not connected yet".* The AI models are still downloading. Wait for `models ready — serving.` in the terminal, then press the **Test Connection** button in the tool's AI Configuration panel.
+   - *The page opens but the tool says "AI not connected yet".* The AI models are still downloading, which can only happen with a `docker-compose.hub.yml` from before version 0.8.26. Wait for `models ready — serving.` in the terminal, then press the **Test Connection** button in the tool's AI Configuration panel.
 
    </div>
 
@@ -273,7 +273,7 @@ Your work is not deleted. It is kept in a folder called `harmonisation-data`, in
 
 Run steps 2, 3 and 4 of [Part 2](#part-2-download-and-start-the-tool) again, from inside your `mht` folder: download the file, `pull`, then `up`.
 
-**Do not skip step 2.** The small file itself is sometimes improved. In particular, since version 0.8.12 it keeps the tool reachable from your own computer only. An older copy of the file would leave the tool open to everyone on your network, even with the newest version of the tool.
+**Do not skip step 2.** The small file itself is sometimes improved. For example, since version 0.8.26 it makes the tool wait until both AI models are downloaded before it opens, and since version 0.8.12 it keeps the tool reachable from your own computer only. An older copy of the file would leave the tool open to everyone on your network, even with the newest version of the tool.
 
 Updating never touches your `harmonisation-data` folder.
 
