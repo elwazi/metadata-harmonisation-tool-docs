@@ -87,7 +87,7 @@ A button that is pale and does not react to a click is *disabled*: the tool has 
 |---|---|---|
 | `study_var` | The variable's name in your study | `wt` |
 | `codebook_var` | The codebook variable you matched it to | `weight` |
-| `confidence` | How sure the AI was about the match, as a percentage. Left empty when there was no score | `87%` |
+| `confidence` | Kept for the match score. In the current version it is always empty; the score is shown on the Map Studies page only | (empty) |
 | `notes` | The text you typed in the **Notes** box | `Recorded in kg` |
 | `marked` | The status you gave the variable: `To do`, `Successfully mapped`, `Marked to reconsider` or `Marked unmappable` | `Successfully mapped` |
 
@@ -98,8 +98,8 @@ After those come extra columns. An extra column is left out of the file when it 
 | `transformation_type` | `Direct` (a calculation) or `Categorical` (a lookup table) |
 | `transformation_instructions` | The expression or lookup table you entered, for example `x/12` or `{"1": "Male", "2": "Female"}` |
 | `source_dtype`, `target_dtype` | The data types you chose for a Direct transformation, before and after |
-| `patient_id_var`, `patient_id_confidence` | The study column that holds the patient identifier for this variable, and the AI's confidence |
-| `date_var`, `date_confidence` | The study column that holds the date for this variable, and the AI's confidence |
+| `patient_id_var` | The study column that holds the patient identifier for this variable |
+| `date_var` | The study column that holds the date for this variable |
 | `afpo_values_mapped`, `afpo_values_gaps` | For population or ethnicity variables: the values that were matched to AfPO terms, and the values that had no match |
 
 The rows are ordered with the variable you changed most recently at the top.
@@ -108,8 +108,8 @@ A small example of the first lines of such a file. The values are made up to sho
 
 ```
 study_var,codebook_var,confidence,notes,marked,transformation_instructions,transformation_type
-sbsmk,smoking_status,91%,,Successfully mapped,"{""F"": ""Former"", ""S"": ""Smoker"", ""N"": ""Never""}",Categorical
-wt,weight,87%,Recorded in kg,Successfully mapped,,
+sbsmk,smoking_status,,,Successfully mapped,"{""F"": ""Former"", ""S"": ""Smoker"", ""N"": ""Never""}",Categorical
+wt,weight,,Recorded in kg,Successfully mapped,,
 jobtyp,,,Not in the codebook,Marked unmappable,,
 ```
 
@@ -128,7 +128,7 @@ When one of them is missing, the button is disabled and the card tells you which
 
 | Text under the button | Meaning |
 |---|---|
-| *Metadata-only study (no example_data.csv) — use "Download CSV" instead.* | You uploaded only the list of variables, with no example data, so there are no values to convert. The mapping table is the only export for this study |
+| *Metadata-only study (no example_data.csv) — use "Download CSV" instead.* | You uploaded only the list of variables, with no example data, so the tool has no values to convert. You can still download the mapping table, and the [transform script](#the-transform-script-download-script) once a variable is marked **Successfully mapped** |
 | *No variables marked "Successfully mapped" yet — nothing to transform.* | Go back to [Map Studies](../map-studies/) and mark at least one variable as **Successfully mapped** |
 | *Applies transformations defined in Map Studies* | The button is ready |
 
@@ -460,6 +460,6 @@ The full technical description is in the repository: <a href={`${REPO_URL}/blob/
 
 **Where do the downloaded files go?** To your web browser's normal downloads folder, as with any other download. The mappings themselves stay in the tool's data folder. See [Your data and backups](../../data-and-backups/).
 
-**The panel "About transformed exports" says variables with no transformation are excluded, but mine are in the file.** A variable marked **Successfully mapped** with no transformation is copied across under the codebook name, and the report lists it as `copied through`. Variables that are not marked **Successfully mapped** are excluded.
+**Is a variable with no transformation left out of the ZIP?** No. A variable marked **Successfully mapped** with no transformation is copied across under the codebook name, and the report lists it as `copied through`. Variables that are not marked **Successfully mapped** are excluded.
 
 **What next?** If something on this page did not behave as described, see [Troubleshooting](../../troubleshooting/). To keep your work safe, see [Your data and backups](../../data-and-backups/).

@@ -173,7 +173,7 @@ The example data file can contain participant data. The tool keeps all files on 
 
    - `Study variables file is missing required column: 'variable_name'`. The first row of the variables file does not contain a column with exactly that name. If the tool finds a near miss, it says so, for example `(found 'Variable Name' — names must match exactly, including capitalisation)`. Rename the column in the file. This message also appears if you chose the study's data table in place of its list of variables.
    - `Variables file must be UTF-8 encoded`. UTF-8 is the way the letters in the file are stored. Save the file again as CSV UTF-8; see [How to save a file as CSV UTF-8](../../prepare-files/#how-to-save-a-file-as-csv-utf-8).
-   - `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` The variables file is not a plain text table, for example an Excel workbook renamed to end in `.csv`.
+   - `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` The variables file is text, but not a table the tool can read. (An Excel workbook renamed to end in `.csv` gives the message `Variables file must be UTF-8 encoded` instead.)
    - `Variables file exceeds 10 MB limit`. The variables file is too big. Check that it is the list of variable names and not the dataset itself.
    - `Example data file exceeds 100 MB limit`. Keep only the first few hundred rows of the example data.
    - `PDF exceeds 50 MB limit`. Use a smaller document, or fewer documents merged together.

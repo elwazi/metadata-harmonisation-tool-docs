@@ -132,7 +132,7 @@ No codebook uploaded yet.
 
    - `Codebook is missing required column: 'description'` (or `'variable_name'`, or both). The header row of your file does not contain that exact column name. If the tool finds a column that is nearly right, the message says so, for example `(found 'Variable Name' — names must match exactly, including capitalisation)`. Rename the column in your file. If the message names both columns, check that the header row really is the first row of the file.
    - `File must be UTF-8 encoded`. The file was saved in an older text format. Save it again as CSV UTF-8.
-   - `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` The file is not a plain text table. This happens when an Excel workbook is renamed to end in `.csv` without being saved as CSV.
+   - `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` The file is text, but not a table the tool can read. (An Excel workbook renamed to end in `.csv` without being saved as CSV gives the message `File must be UTF-8 encoded` instead.)
    - `File exceeds 10 MB limit`. The file is bigger than 10 megabytes. Remove columns you do not need.
    - *A short message such as "Failed to fetch", in the browser's own words.* The page could not reach the part of the tool that runs in the background. Look at the terminal window where you started the tool. If it has stopped, start it again as shown in [Install and run](../../install/#starting-it-again-another-day).
 
