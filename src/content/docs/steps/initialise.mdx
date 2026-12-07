@@ -274,6 +274,7 @@ There is no Relational Mode switch on this page. That switch is on the Map Studi
    - *"PDF conversion failed. The study will continue without its context document."* This one does not stop the run. The descriptions are written from the variable names alone. Check that the context file is a real PDF with text in it, and not a scan made of pictures.
    - *"Description generation failed."* followed by a reason. The chat model could not be used. The reason is one of the connection messages listed [above](#before-you-press-the-button-check-the-ai-is-connected). Fix it, click **Test Connection**, and run again.
    - *"Embedding failed."* followed by a reason. The same, for the embedding model.
+   - *"The recommendation engine is already running. Wait for it to finish."* Only one run can go at a time. This also appears if you closed the browser tab during a run and came back: the earlier run is still finishing. Wait and try again.
    - *"Recommendation generation failed. Check the server log for details."* The comparison itself failed. The server log is the stream of lines in the terminal window where you started the tool. See [Troubleshooting](../../troubleshooting/).
    - *"PID/Date recommendation failed. Check the AI connection and the server log."* The last phase uses the embedding model again. Test the connection and run again.
    - *"Connection error:"* followed by technical text. The browser lost contact with the tool while it was running. Check that the terminal window is still open and the tool is still running, then run again.
@@ -322,7 +323,7 @@ Untick the box again afterwards, so that a later run does not redo everything by
 The tool comes with **Ollama (Local)**, which runs both models on your own computer, needs no account and costs nothing. You can choose another **provider**, meaning another service that runs the AI model, in the **AI Configuration** panel. The chat model and the embedding model are chosen separately, so they can come from two different providers.
 
 <Aside type="danger" title="A hosted provider means your metadata leaves your computer">
-With **OpenAI**, **Anthropic** or **Azure OpenAI**, the tool sends text over the internet to that company's computers. What is sent: the **variable names**, the **descriptions**, your **Initialisation Prompt**, and **passages from the context PDF** of each study. With **vLLM** the same text goes to whichever server you point it at.
+With **OpenAI**, **Anthropic** or **Azure OpenAI**, the tool sends text over the internet to that company's computers. What is sent: the **variable names**, the **descriptions**, your **Initialisation Prompt**, and **passages from the context PDF** of each study. With **vLLM** the same text goes to whichever server you point it at. When you pick one of the three online providers, the panel shows a warning that says the same.
 
 This may not be allowed for your data. Variable names and study documents can be confidential, and a data access agreement or an ethics approval can forbid sharing them with a third party. Ask the person responsible for the data before you switch. If you are not sure, stay with **Ollama (Local)**, where nothing leaves your machine.
 </Aside>
@@ -376,6 +377,8 @@ Some words in that table:
    - *"Model '…' not served by vLLM. Available: …"*. The message lists up to five models that the server does have. Choose one of those.
    - *"The AI service is limiting requests. Wait a moment and try again."* The provider is slowing you down. Wait a minute.
    - *"The AI service could not find that model or address. Check the model name."* Check the Base URL and the model name.
+   - *"This AI server address is not allowed…"* The Base URL must start with `http://` or `https://` and must not contain a user name or password. A few special addresses that cloud computers use internally are refused as well. Addresses on your own network, such as `192.168.…` or `10.…`, work.
+   - *"Use 127.0.0.1 or localhost in the AI server address instead of 0.0.0.0."* vLLM prints `0.0.0.0` when it starts. Type `127.0.0.1` in its place.
 
    </div>
 

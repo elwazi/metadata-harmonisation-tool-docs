@@ -61,7 +61,7 @@ In the file names, `<study>` stands for the name you gave the study in Step 2. F
 
    - **Mapping table**, with a **Download CSV** button
    - **Transformed data**, with a **Download ZIP** button
-   - **Transform script**, marked **Beta** and *New: tell us what breaks*, with a **Download script** button. If your card has only the first two lines, your copy of the tool is older than the release of 7 December 2026. Update it as described under [Updating to the newest version](../../install/#updating-to-the-newest-version)
+   - **Transform script**, marked **Beta** and *New: tell us what breaks*, with a **Download script** button. If your card has only the first two lines, your copy of the tool is older than version 0.8.25. Update it as described under [Updating to the newest version](../../install/#updating-to-the-newest-version)
 
    Under the cards there is a panel called **About transformed exports**. If any mapping has ever been saved, there is also a card called **Audit trail**.
 
@@ -103,6 +103,8 @@ After those come extra columns. An extra column is left out of the file when it 
 | `afpo_values_mapped`, `afpo_values_gaps` | For population or ethnicity variables: the values that were matched to AfPO terms, and the values that had no match |
 
 The rows are ordered with the variable you changed most recently at the top.
+
+A text cell that starts with `=`, `+`, `-` or `@` is written with a `'` in front of it, so that Excel or LibreOffice shows it as text and does not run it as a formula. This applies to the mapping table and to `mapping_summary.csv` only. Your participant data is never changed in this way.
 
 A small example of the first lines of such a file. The values are made up to show the shape, and yours will differ:
 
@@ -193,6 +195,7 @@ Warnings:
 
 **Always read the report.** The warnings tell you about things the tool did on your behalf:
 
+- A line such as `3 value(s) of sbsmk are not in the lookup table and were left empty (not counted as errors): "S" (2 rows), "N" (1 row)` means your lookup table did not list those values. The cells are empty in the output, and they are **not** included in `errors=`. Add the missing values to the lookup table in Map Studies and download again. Up to 10 values are named.
 - `Source column missing: <name>` means a variable in your list has no column of that name in the example data, so it was skipped.
 - A line that starts `Skipped` and ends `two variables can't map to the same output column.` means you mapped two study variables to the same codebook variable. The tool keeps the first and skips the second, so that one does not silently overwrite the other.
 
@@ -233,7 +236,7 @@ Warnings:
 A shortened, made-up example of one line:
 
 ```
-{"timestamp": "2026-10-08T09:14:02", "study": "CH_SIB", "study_var": "wt", "operator": "A. Researcher", "codebook_var": "weight", "marked": "Successfully mapped", "notes": "Recorded in kg", "previous": null, "new": {...}}
+{"timestamp": "2026-12-07T09:14:02.531204+00:00", "study": "CH_SIB", "study_var": "wt", "operator": "A. Researcher", "codebook_var": "weight", "marked": "Successfully mapped", "notes": "Recorded in kg", "previous": null, "new": {...}}
 ```
 
 The audit log holds no rows of participant data, but it does hold variable names, your notes and operator names. If you delete a study in Upload Studies, its audit entries are deleted with it, so download the log first if you need to keep it.
@@ -241,7 +244,7 @@ The audit log holds no rows of participant data, but it does hold variable names
 ## The transform script (Download script)
 
 <Aside type="note" title="If you do not see the Download script button">
-The button was added in the release of 7 December 2026. If the card for your study shows only **Download CSV** and **Download ZIP**, your copy of the tool is older than that, and nothing is wrong with your installation. Update it as described under [Updating to the newest version](../../install/#updating-to-the-newest-version): download the small file again, then `pull`, then `up`. Updating does not touch your data.
+The button was added in version 0.8.25. If the card for your study shows only **Download CSV** and **Download ZIP**, your copy of the tool is older than that, and nothing is wrong with your installation. Update it as described under [Updating to the newest version](../../install/#updating-to-the-newest-version): download the small file again, then `pull`, then `up`. Updating does not touch your data.
 </Aside>
 
 **What it is.** A small Python program, `transform_<study>.py`, that applies the same mappings and transformations to a data file on your own computer. Use it when you have the **full dataset** and it is too big or too sensitive to upload. Your full data never goes through the tool.

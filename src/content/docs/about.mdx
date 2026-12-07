@@ -176,7 +176,7 @@ The models are in Docker's own storage, in a volume called `ollama_data`. Stoppi
 
 You are trusting this tool with decisions about research data, so here is what stands between a change to the code and the version you download.
 
-**Automated tests.** The tool comes with more than 140 automated tests. A test is a small program that uses one part of the tool and fails if the result is not what it should be. They are run before a change is released. Among other things they check that:
+**Automated tests.** The tool comes with more than 200 automated tests. A test is a small program that uses one part of the tool and fails if the result is not what it should be. They are run before a change is released. Among other things they check that:
 
 - the script you download gives **the same output as the tool itself, cell for cell**, on a study built to include the awkward cases: formulas, lookup tables, missing columns, empty cells and values that cannot be converted;
 - a variable with no transformation is copied exactly as it is, text included;
@@ -192,6 +192,8 @@ You are trusting this tool with decisions about research data, so here is what s
 | Python libraries with known security holes | The tool is built on other people's code; a hole there is a hole here |
 | JavaScript libraries with known security holes | The same, for the part that draws the pages |
 | Risky patterns in the tool's own code | Mistakes that are known to lead to security problems |
+
+**Fixed versions of everything the tool is built from.** The Python libraries, the JavaScript libraries and the bundled Ollama program are each pinned to one exact version, with a checksum (a fingerprint of the file) that is verified when the tool is built. A library cannot change underneath the tool without a deliberate update.
 
 **Review before release.** New work is done on a working copy of the code, moved to a test copy, and reaches the released version only through a reviewed request. The ready-made images you download are built from that released version and from nowhere else.
 

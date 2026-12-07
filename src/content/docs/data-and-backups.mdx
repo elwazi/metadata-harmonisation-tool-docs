@@ -411,7 +411,7 @@ Access for several people over a network is planned to come back together with l
 
 ### If you used the old network settings
 
-Versions before the release of 7 December 2026 had two settings, `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS`, that were meant to open the tool to a network. They were set in a small text file called `.env`, placed in the `mht` folder next to `docker-compose.hub.yml`. They have been removed, because they gave the risk without the benefit. We tested this on the version that still had them:
+Versions before 0.8.25 had two settings, `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS`, that were meant to open the tool to a network. They were set in a small text file called `.env`, placed in the `mht` folder next to `docker-compose.hub.yml`. They have been removed, because they gave the risk without the benefit. We tested this on the version that still had them:
 
 - A colleague who opened `http://<your computer's address>:8080` got the tool's pages, but **the pages stayed empty and nothing could be saved**. The pages are built to fetch their data from `localhost:8000`, and on your colleague's computer `localhost` means *their* computer, not yours.
 - The tool refused every upload, save and delete that came from a page not opened under `localhost`, with the message `Cross-site request refused`.
@@ -464,7 +464,7 @@ Each time the tool is updated, the new ready-made copies (Docker calls them *ima
    image: atwine/mht-frontend:main-1a2b3c4
    ```
 
-   Leave the line `image: ollama/ollama:latest` as it is. Save the file.
+   Leave the line that starts with `image: ollama/ollama:` as it is. Save the file.
 
 4. Download and start that version
 

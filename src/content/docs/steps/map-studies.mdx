@@ -329,7 +329,7 @@ As soon as the **Expression:** box holds anything, even just `x`, the types coun
 </Aside>
 
 <Aside type="note" title="Older copies of the tool behaved differently">
-Before the release of 7 December 2026, a text column with no expression came out **empty** unless both types were set to string, and the report still called it a success. If that happens to you, update the tool as described under [Updating to the newest version](../../install/#updating-to-the-newest-version), then download your results again.
+Before version 0.8.25, a text column with no expression came out **empty** unless both types were set to string, and the report still called it a success. If that happens to you, update the tool as described under [Updating to the newest version](../../install/#updating-to-the-newest-version), then download your results again.
 </Aside>
 
 ### Categorical: a lookup table
@@ -444,7 +444,7 @@ Never save a transformation without testing it. The **Preview** button applies y
 </Steps>
 
 <Aside type="tip">
-The preview only uses the few example values on screen. A rare value further down the file, such as a stray `unknown`, will not show up. The download in Step 5 comes with a report that counts how many values of each variable could not be converted, so check it afterwards.
+The preview only uses the few example values on screen. A rare value further down the file, such as a stray `unknown`, will not show up. The download in Step 5 comes with a report that counts how many values of each variable could not be converted by a formula, and names the values that a lookup table did not know, so check it afterwards.
 </Aside>
 
 ## Reopening a variable you already decided
