@@ -76,9 +76,9 @@ These files list the *names* of the variables, one per row. They do not hold par
 
 These four rules apply to the codebook, the study variables file and the example data file.
 
-1. **Save the file as CSV, encoded as UTF-8.** An Excel workbook (`.xlsx`) is not accepted. A CSV saved in an older encoding is rejected with the message `File must be UTF-8 encoded`.
-2. **The first row must be the header row.** No title line, no blank line and no notes above it.
-3. **Column names must match exactly as written on this page, including capital letters.** `variable_name` is correct. `Variable_Name`, `Variable Name` and `variable name` are all rejected. `dType` has a capital T. `Unit`, `Categories` and `Unit Example` start with capitals, and `Unit Example` has a space, not an underscore.
+1. **Save the file as CSV, encoded as UTF-8.** An Excel workbook (`.xlsx`) is not accepted, and renaming a workbook so that its name ends in `.csv` does not turn it into a CSV. A CSV saved in an older encoding, or a renamed workbook, is rejected with the message `File must be UTF-8 encoded` for a codebook, or `Variables file must be UTF-8 encoded` for a study variables file. Some programs put an invisible marker at the very start of a UTF-8 file (it is called a "byte order mark", or BOM). The tool accepts UTF-8 files with or without that marker.
+2. **The first row must be the header row.** No title line and no notes above it. The tool reads the first line that has text on it as the column names, so a title line makes the upload fail with a message that the required columns are missing. Completely empty lines above the header row are skipped, so they do no harm, but it is tidier to remove them.
+3. **Column names must match exactly as written on this page, including capital letters.** `variable_name` is correct. `Variable_Name`, `Variable Name` and `variable name` are all rejected, and so is a name with a space typed before or after it. This strictness applies to the required columns. An optional column whose name is spelled differently does not cause a rejection; the tool simply does not recognise it, treats it as an extra column, and shows the `Recommended column missing` note described [below](#columns). `dType` has a capital T. `Unit`, `Categories` and `Unit Example` start with capitals, and `Unit Example` has a space, not an underscore.
 4. **The separator between columns can be a comma, a semicolon or a tab.** The tool works out which one your file uses. This matters because Excel in many European and African language settings saves "CSV" files with semicolons. You do not need to change them.
 
 Extra columns are allowed. The tool ignores columns it does not know. The order of the columns does not matter.
@@ -142,9 +142,9 @@ The codebook is the list of standard variables that every study is mapped to. Yo
 | `Categories` | Optional | The allowed values, for a variable that takes one of a fixed set of answers | `Male, Female` |
 | `Unit Example` | Optional | One example value in that unit | `62` |
 
-**What "required" means.** If `variable_name` or `description` is not in the header row, the upload is rejected and nothing is saved.
+**What "required" means.** If `variable_name` or `description` is not in the header row, the upload is rejected and nothing is saved. The codebook that was loaded before, if there was one, stays as it was.
 
-**What "optional" means.** You can leave an optional column out of the file completely. The upload still succeeds. For each one you leave out, the tool shows a note such as `Recommended column missing: dType`. The note is information, not an error. Fill these columns in if you have the information, because the tool uses them later to suggest how to convert values.
+**What "optional" means.** You can leave an optional column out of the file completely. The upload still succeeds. For each one you leave out, the tool shows a note such as `Recommended column missing: dType`. A codebook with only the two required columns shows four of these notes, one each for `Categories`, `Unit`, `Unit Example` and `dType`. The note is information, not an error. Fill these columns in if you have the information, because the tool uses them later to suggest how to convert values.
 
 ### Real rows from the sample codebook
 
@@ -176,7 +176,7 @@ So:
 - Write a real description for every codebook variable. One short, specific sentence is enough.
 - Do not copy the variable name into the description column. `sbp` described as `sbp` gives the tool nothing to work with.
 - Spell out abbreviations. Write `Body mass index`, not `BMI`, or write both.
-- A codebook with empty descriptions uploads, but it matches poorly.
+- A codebook with empty descriptions uploads, but it matches poorly. If two or more rows have an empty description, the tool also shows the warning `Duplicate description entries: [nan]`, and the codebook table on the page shows `nan` in the description column for those rows. `nan` is how the tool writes "nothing here".
 
 ### Size limit
 
@@ -184,7 +184,7 @@ So:
 
 ### Duplicates
 
-If the same `variable_name` appears on two rows, or the same `description` appears on two rows, the upload still succeeds and the tool shows a warning that lists up to five of them. Capital letters and spaces at the ends are ignored when comparing, so `Sex` and `sex ` count as the same. It is better to fix duplicates before you upload, because two identical standard variables make the matching ambiguous.
+If the same `variable_name` appears on two rows, or the same `description` appears on two rows, the upload still succeeds and the tool shows a warning that lists up to five of them. The two warnings look like this: `Duplicate variable_name entries: ['sex']` and `Duplicate description entries: ['age in years']`. Capital letters and spaces at the ends are ignored when comparing, so `Sex` and `sex ` count as the same, and the warning shows the repeated value in lower case. It is better to fix duplicates before you upload, because two identical standard variables make the matching ambiguous.
 
 ## File 2: the study variables file
 
@@ -238,7 +238,8 @@ Compare it with the study variables file above. `patient_id`, `visit_date`, `sex
 
 - You do not need the whole dataset. A few dozen rows are enough to show what the values look like.
 - The limit is 100 MB. A larger file is rejected with `Example data file exceeds 100 MB limit`.
-- The tool does not check this file's columns when you upload it. If the names do not match the variables file, there is no error; the example values are simply not found for those variables. Check the names yourself.
+- The tool does not check this file when you upload it, apart from its size. It does not look at the columns, and it does not even check that the file is a CSV. If the names do not match the variables file, there is no error; the example values are simply not found for those variables. Check the names yourself.
+- If the example data file is rejected for being too large, the study itself has already been added, without example data. It appears in the list of uploaded studies. Add the study again under the same name with a smaller example file; the new upload replaces the first one.
 
 <Aside type="caution">
 This file can contain participant data. The tool keeps everything on your own computer, but whether you are allowed to load real participant rows into any tool is a question for your study's data rules. If in doubt, use realistic made-up rows.
@@ -252,6 +253,7 @@ This file can contain participant data. The tool keeps everything on your own co
 - **Bigger PDFs make the Initialise step slower.** Choose the two or three most informative documents, not everything you have.
 - The limit is 50 MB. A larger file is rejected with `PDF exceeds 50 MB limit`.
 - The file must be a real PDF. A Word document renamed to end in `.pdf` is rejected with `Uploaded file is not a valid PDF (bad magic bytes)`. To turn a Word document into a PDF, open it in Word and use **File**, **Save As**, then choose **PDF** as the type.
+- If the PDF is rejected, for either of the two reasons above, the study itself has already been added, without the PDF. You see the red message and the study also appears in the list of uploaded studies. Add the study again under the same name with a correct PDF; the new upload replaces the first one.
 
 If every variable in your study variables file already has a good description, you can skip the PDF.
 
@@ -333,7 +335,7 @@ Go through this list before you open the tool.
 
 ## Common mistakes and the message each one produces
 
-When an upload is rejected, the tool shows the reason in a red box under the upload form. These are the messages, word for word, and what to do about each.
+When an upload is rejected, the tool shows the reason in a red box on the upload form, next to the upload button. These are the messages, word for word, and what to do about each.
 
 | What went wrong | The message you see | How to fix it |
 |---|---|---|
@@ -341,20 +343,21 @@ When an upload is rejected, the tool shows the reason in a red box under the upl
 | The codebook has neither required column | `Codebook is missing required columns: 'variable_name', 'description'` | Check that the header row is the first row, and rename the two columns |
 | A required column is there but spelled differently, for example `Variable Name` | `Codebook is missing required column: 'variable_name' (found 'Variable Name' — names must match exactly, including capitalisation)` | Rename the column to exactly `variable_name` |
 | A study variables file has no `variable_name` column | `Study variables file is missing required column: 'variable_name'` | Add or rename the column. The same "found …" hint appears if the name is close |
-| The file was not saved as UTF-8 | `File must be UTF-8 encoded` (codebook) or `Variables file must be UTF-8 encoded` (study) | Save it again as [CSV UTF-8](#how-to-save-a-file-as-csv-utf-8) |
-| The file cannot be read as a table at all | `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` | Open it in a text editor and check it is plain text with one row per line. An Excel workbook renamed to `.csv` causes this |
+| A required column has a space before or after its name | `Codebook is missing required columns: 'variable_name' (found ' variable_name ' — names must match exactly, including capitalisation), 'description' (found ' description ' — names must match exactly, including capitalisation)` | Remove the spaces from the header cells |
+| The file was not saved as UTF-8, or it is an Excel workbook renamed to end in `.csv` | `File must be UTF-8 encoded` (codebook) or `Variables file must be UTF-8 encoded` (study) | Save it again as [CSV UTF-8](#how-to-save-a-file-as-csv-utf-8). For a workbook, open it in Excel and save it as CSV UTF-8; renaming is not enough |
+| The file cannot be read as a table at all | `Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.` | Open it in a text editor and check it is plain text with one row per line. A completely empty file causes this |
 | The codebook is too big | `File exceeds 10 MB limit` | Remove columns you do not need |
 | The study variables file is too big | `Variables file exceeds 10 MB limit` | Check you are not uploading the dataset itself in place of the list of variable names |
-| The example data file is too big | `Example data file exceeds 100 MB limit` | Keep only the first few hundred rows |
-| The PDF is too big | `PDF exceeds 50 MB limit` | Use fewer documents, or save the PDF at a lower quality |
-| The context document is not really a PDF | `Uploaded file is not a valid PDF (bad magic bytes)` | Export the document as a PDF from the program that made it. "Magic bytes" are the first few characters of a file, which say what kind of file it is |
-| The study name has no letters or digits, for example `???` | `Study title is empty after sanitisation` | Use letters, digits, hyphens and underscores in the name |
+| The example data file is too big | `Example data file exceeds 100 MB limit` | Keep only the first few hundred rows. The study has been added without example data, so add it again under the same name |
+| The PDF is too big | `PDF exceeds 50 MB limit` | Use fewer documents, or save the PDF at a lower quality. The study has been added without the PDF, so add it again under the same name |
+| The context document is not really a PDF | `Uploaded file is not a valid PDF (bad magic bytes)` | Export the document as a PDF from the program that made it. "Magic bytes" are the first few characters of a file, which say what kind of file it is. The study has been added without the PDF, so add it again under the same name |
+| The study name has no letters or digits, for example `???` | `Study title is empty after sanitisation` | Use letters, digits, hyphens and underscores in the name. Spaces are turned into underscores and other symbols are removed, so `my study (2024)!` is saved as `my_study_2024` |
 
-Three mistakes produce **no** message, so check for them yourself:
+Three mistakes produce either a message that does not name the real cause, or no message at all, so check for them yourself:
 
-- **A title or blank line above the header row.** The tool reads whatever is on the first line as the column names, so it reports the required columns as missing.
-- **The dataset uploaded in place of the variables list.** A study variables file has one *row* per variable. If you upload the data table itself, where each variable is a *column*, the tool reports `variable_name` as missing.
-- **A file that does not end in `.csv` on the Upload Codebook page.** The page ignores it without saying anything. The drop area keeps showing **Target Codebook** and the **Upload Codebook** button stays grey.
+- **A title line above the header row.** The tool reads the title as the column names, so it reports the required columns as missing: `Codebook is missing required columns: 'variable_name', 'description'`. The message does not mention the title line. Delete the line and upload again.
+- **The dataset uploaded in place of the variables list.** A study variables file has one *row* per variable. If you upload the data table itself, where each variable is a *column*, the tool reports `Study variables file is missing required column: 'variable_name'`.
+- **A file that does not end in `.csv` on the Upload Codebook page.** The page ignores it without saying anything. This includes a name that ends in capital letters, `.CSV`. The drop area keeps showing **Target Codebook** and the **Upload Codebook** button stays grey.
 
 For more problems and fixes, see [Troubleshooting](../troubleshooting/).
 

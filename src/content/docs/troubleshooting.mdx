@@ -38,13 +38,16 @@ Run the command in a second terminal window, inside your `mht` folder. The newes
 
 **What to do.** Open Docker Desktop, wait until it says it is running, and run the command again.
 
-### "no configuration file provided: not found"
+### Docker cannot find `docker-compose.hub.yml`
 
-**What you see.** That message after a `docker compose` command.
+**What you see.** One of two messages after a `docker compose` command:
 
-**Why.** Docker looks for `docker-compose.hub.yml` in the folder you are in, and it is not there. You are in a different folder, or the download of the file did not finish.
+- A line that starts with `open`, then gives the full path of a file named `docker-compose.hub.yml`, then says that the file cannot be found. On Windows the line ends with `The system cannot find the file specified.` On a Mac or on Linux the ending is worded differently, but the line still starts with `open` and names the same file.
+- `no configuration file provided: not found`
 
-**What to do.** Go into your `mht` folder with `cd`. List its contents with `dir` (Windows) or `ls` (Mac, Linux) and check that `docker-compose.hub.yml` is there. If it is not, download it again as in [Install and run](../install/#part-2-download-and-start-the-tool).
+**Why.** The first message means that Docker looked for `docker-compose.hub.yml` in the folder you are in, and it is not there. You are in a different folder, or the download of the file did not finish. The second message means that the command was typed without the `-f docker-compose.hub.yml` part, so Docker did not know which file to read.
+
+**What to do.** Go into your `mht` folder with `cd`. List its contents with `dir` (Windows) or `ls` (Mac, Linux) and check that `docker-compose.hub.yml` is there. If it is not, download it again as in [Install and run](../install/#part-2-download-and-start-the-tool). Then type the command again in full, including `-f docker-compose.hub.yml`. Every `docker compose` command in this guide has that part.
 
 ### The download stops halfway
 
@@ -96,13 +99,17 @@ Run the command in a second terminal window, inside your `mht` folder. The newes
 2. Copy the address from this page and paste it into the browser's address bar.
 3. If you are on another computer: this is the intended behaviour. See [Who can reach the tool](../data-and-backups/#who-can-reach-the-tool).
 
-### The page shows "Invalid host header"
+### The page shows "Blocked request" or "Invalid host header"
 
-**What you see.** The words `Invalid host header`, or pages that load but show no data.
+**What you see.** One of these, where a page of the tool should be:
 
-**Why.** The tool only answers requests addressed to `localhost`, `127.0.0.1` or `::1`. You reached it under another name or address, for example the computer's network name. This is a protection against malicious websites.
+- `Blocked request. This host ("lab-pc.local") is not allowed.` followed by a second line about `server.allowedHosts` and `vite.config.js`. The name inside the brackets is the one you typed in the address bar. This comes from the part of the tool that serves the pages, on port 8080, when you reach it under a name such as the computer's network name.
+- `Invalid host header`, with nothing else on the page. This comes from the tool's working part, on port 8000, when you open an address that ends in `:8000` under any name or number other than the three below.
+- Pages that load but show no data.
 
-**What to do.** Use <a href={APP_URL}>{APP_URL}</a>. If you have opened the tool to your network on purpose, list the names people will use in `MHT_ALLOWED_HOSTS`, as described in [Your data and backups](../data-and-backups/#opening-the-tool-to-other-computers-on-purpose).
+**Why.** The tool only answers requests addressed to `localhost`, `127.0.0.1` or `::1`. You reached it under another name or address, for example the computer's network name. This is a protection against malicious websites. The second line of the `Blocked request` message is written for the people who build the tool. You do not have a `vite.config.js` file and there is nothing for you to change in one.
+
+**What to do.** Use <a href={APP_URL}>{APP_URL}</a>. If you were trying to reach the tool from another computer: in the current version that does not work. An address made of numbers, such as `http://192.168.1.20:8080`, does open the pages, but they stay empty and nothing can be saved. The reasons, and what to do when several people need to work on the same mappings, are in [Your data and backups](../data-and-backups/#opening-the-tool-to-other-computers-on-purpose).
 
 ## The AI connection
 
@@ -128,9 +135,13 @@ If the page shows *Reconnecting to your AI provider…*, the tool is repeating t
 | Message | Why | What to do |
 |---|---|---|
 | *Could not reach the AI service. Check that it is running and the address is right.* | The AI part is not running or is still starting, or the **Base URL** is wrong | With the bundled Ollama, wait for `models ready — serving.` and test again. With your own server, check the address in **Base URL** |
-| *The AI service did not answer in time. Try again, or raise the timeout.* | The model is slow to respond. The first request after a start is the slowest, because the model has to be loaded into memory | Try again. If it keeps happening, raise **Timeout (seconds)** in the AI Configuration panel |
-| *The AI service could not find that model or address. Check the model name.* | The name in the **Model** box does not exist on that provider | Pick a model from the list, or correct the name |
-| *The AI service rejected the API key. Check the key and try again.* | Hosted providers only: the key is wrong, expired or lacks permission | Paste the key again. Keys are not saved by the tool, so you have to enter it again after reloading the page |
+| *Model 'llama3.2:3b' not found on Ollama (0 available).* The model name and the number vary, and for other providers the ending is *on OpenAI* or *on Anthropic* | The AI service answered, but it has no model with the name in the **Model** box. With the bundled Ollama right after the first start, the models are still downloading | With the bundled Ollama, wait for `models ready — serving.` and test again. Otherwise pick a model from the list, or correct the name |
+| *Model '...' not served by vLLM. Available: ...* | The same, on your own vLLM server. The message lists up to five models that the server does offer | Type one of the listed names in the **Model** box |
+| *Base URL is required* | vLLM only: the **Base URL** box is empty | Type the address of your server in **Base URL** |
+| *Invalid OpenAI API key format*, *Invalid Anthropic API key format* or *Invalid Azure OpenAI API key format* | The tool checks the shape of the key before it sends anything. The key is empty, incomplete, or belongs to a different provider. This is also what you see after reloading the page, because the tool does not save keys | Paste the whole key again |
+| *The AI service did not answer in time. Try again, or raise the timeout.* | The AI service was reached but did not reply within the time allowed | Try again. If it keeps happening, raise **Timeout (seconds)** in the AI Configuration panel. It can be set from 5 to 120 seconds |
+| *The AI service could not find that model or address. Check the model name.* | The AI service replied "not found". Most often the **Base URL** points at something that is not an AI server, or the model name is wrong | Check the **Base URL**, then pick a model from the list or correct the name |
+| *The AI service rejected the API key. Check the key and try again.* | Hosted providers only: the key has the right shape, but the provider refused it because it is wrong, expired or lacks permission | Paste the key again. Keys are not saved by the tool, so you have to enter it again after reloading the page |
 | *The AI service is limiting requests. Wait a moment and try again.* | Hosted providers only: you have sent too many requests in a short time | Wait a minute and try again |
 | *The AI service returned an error. Check the provider, address, model and key.* | Anything else | Check each field in the panel. Then look at the backend log |
 
@@ -144,11 +155,11 @@ The message under the upload box tells you which rule the file broke. Find it in
 
 | Message | Why | What to do |
 |---|---|---|
-| *File must be UTF-8 encoded* (codebook) or *Variables file must be UTF-8 encoded* (study) | The file was saved in another text encoding. This is common when a CSV is saved from Excel with the plain "CSV" option | In Excel choose **Save As** and the file type **CSV UTF-8**. Then upload the new file |
-| *Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.* | The file is not a CSV at all (for example an Excel `.xlsx` file renamed to `.csv`), or it has no header row | Open the file in Excel and save it as **CSV UTF-8**. Check that the first row holds the column names |
+| *File must be UTF-8 encoded* (codebook) or *Variables file must be UTF-8 encoded* (study) | The file was saved in another text encoding. This is common when a CSV is saved from Excel with the plain "CSV" option. You also get this message when the file is not a text file at all, for example an Excel `.xlsx` file renamed to `.csv` | In Excel choose **Save As** and the file type **CSV UTF-8**. Then upload the new file |
+| *Could not read this file as a CSV. Check that it is a comma-separated text file with a header row.* | The file is text, but the tool cannot make a table of it. The file is empty, or its rows do not have the same number of columns, or a quotation mark is opened and never closed | Open the file in Excel and save it as **CSV UTF-8**. Check that the first row holds the column names and that every row has the same number of columns |
 | *Codebook is missing required column: 'description'* (or `'variable_name'`, or both) | The codebook must have a column named exactly `variable_name` and one named exactly `description` | Rename the columns in your file. Capital letters and spaces count: `Variable Name` and `Variable_Name` are not accepted |
 | The same message with *(found 'Variable Name' — names must match exactly, including capitalisation)* | The tool found a column that is nearly right and is showing you what it found | Rename that column to the exact name in the message |
-| *Study variables file is missing required column: 'variable_name'* | The study's variables file must have a column named exactly `variable_name` | Rename the column that holds your variable names |
+| *Study variables file is missing required column: 'variable_name'* | The study's variables file must have a column named exactly `variable_name`. A file with no header row gives this message too, because the tool reads the first row as the column names | Rename the column that holds your variable names, or add a first row with the column names |
 | *File exceeds 10 MB limit* or *Variables file exceeds 10 MB limit* | A codebook or a variables file may be at most 10 MB. These files list variables, not data, so a file this big is usually the wrong file | Check that you did not pick the data file. The data file belongs in the **Example Data CSV** box |
 | *Example data file exceeds 100 MB limit* | The example data may be at most 100 MB | Upload a sample of rows, not the whole dataset. A few hundred rows are enough for the AI to see what the values look like. The [transform script](../steps/download-results/#run-the-script-on-your-full-dataset), coming in a later version, is for the full dataset |
 | *PDF exceeds 50 MB limit* | The context document may be at most 50 MB | Use a smaller PDF: keep the two or three most informative documents |
@@ -190,7 +201,7 @@ The full rules for each file are on [Prepare your files](../prepare-files/).
 
 | Line | Why | What to do |
 |---|---|---|
-| *PDF conversion failed. The study will continue without its context document.* | The tool could not read the text in the context PDF, for example because it is a scan made of images | This does not stop the run. For better descriptions, replace the PDF with one that contains real text, then run again with **Force re-run** |
+| *PDF conversion failed. The study will continue without its context document.* | The tool could not read the text in the context PDF, for example because it is a scan made of images | This does not stop the run: the steps after it carry on, and the last line of the list reads `Recommendation engine finished.` The red *Recommendation engine failed* box still appears at the end, because one line was an error. If this is the only red line, the suggestions were made and you can go to **Map Studies**. For better descriptions, replace the PDF with one that contains real text, then run again with **Force re-run** |
 | *Description generation failed.* followed by a reason | The chat model could not be used. The reason is one of the messages in the [Test Connection table](#test-connection-fails) | Fix the cause named in the reason, press **Test Connection**, then run again |
 | *Embedding failed.* followed by a reason | The same, for the embedding model | The same |
 | *Recommendation generation failed. Check the server log for details.* | An unexpected error while comparing variables | Look at the backend log (see [How to read the tool's log](#how-to-read-the-tools-log)) |
@@ -228,7 +239,7 @@ If the tool ran out of memory, the AI part may have been stopped by Docker. Look
 
 **Why.** A cell is left empty when its value could not be converted: a value that is not in your lookup table, or text where a number was expected. An empty cell in the input also stays empty.
 
-**What to do.** Open `validation_report.txt` in the ZIP. It gives the number of errors for each variable. Go back to **Map Studies**, use **Reopen for edit** on that variable, correct the transformation, and check it with **Preview** before you save.
+**What to do.** Open `validation_report.txt` in the ZIP. It has one line for each variable, for example `- sbsmk: success=10, errors=0`. A number other than 0 after `errors=` is the number of values that could not be converted. Go back to **Map Studies**, use **Reopen for edit** on that variable, correct the transformation, and check it with **Preview** before you save. In the preview, look at the transformed values themselves. A formula with a typing mistake in it does not produce a message there: every transformed value simply comes out empty.
 
 ### "Something went wrong. Check the server log."
 

@@ -14,15 +14,17 @@ All of it lives in the tool's <a href={REPO_URL}>repository on GitHub</a>. A rep
 
 | Document | What it covers |
 |---|---|
-| <a href={`${REPO_URL}/blob/main/README.md`}>README</a> | The overview: what the tool does, the technology, the layout of the source code, both ways of running it with Docker, running it without Docker for development, the list of API addresses, the audit trail, and security notes |
+| <a href={`${REPO_URL}/blob/main/README.md`}>README</a> | The overview: what the tool does, the five steps, what you need, how to download and run it with Docker, how to stop and update it, a short note on keeping it on your own computer, and a table that points to the other documents |
 | <a href={`${REPO_URL}/blob/main/docs/docker.md`}>docs/docker.md</a> | Running with Docker in detail: network access, where data lives, backup and restore, going back to an older version, the AfPO ontology updates, other AI providers, troubleshooting |
 | <a href={`${REPO_URL}/blob/main/docs/input-file-format.md`}>docs/input-file-format.md</a> | The exact columns, size limits and format of the codebook, the study variables file, the example data and the context PDF, with the REDCap conversion |
-| <a href={`${REPO_URL}/blob/main/docs/script-export.md`}>docs/script-export.md</a> | The downloadable Python script that transforms a full dataset: options, report, error codes, and how it is kept identical to the tool |
-| <a href={`${REPO_URL}/blob/main/SECURITY.md`}>SECURITY.md</a> | The security policy: how to report a security problem privately, and what to do first in an incident |
+| <a href={`${REPO_URL}/blob/main/docs/development.md`}>docs/development.md</a> | The developer guide: the technology, the layout of the source code, building with Docker from source, running without Docker, and the branches |
+| <a href={`${REPO_URL}/blob/main/docs/api.md`}>docs/api.md</a> | The API overview: a table of the main addresses the backend answers |
+| <a href={`${REPO_URL}/blob/main/docs/audit-trail.md`}>docs/audit-trail.md</a> | What the audit trail records each time a mapping is saved, and the log of AfPO values that matched no ontology term |
+| <a href={`${REPO_URL}/blob/main/SECURITY.md`}>SECURITY.md</a> | The security and incident plan: how to report a security problem, what to do first in an incident, and how the tool protects your data. It is still marked as a draft, and the private contact address in it has not been filled in yet |
 | <a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>CHANGELOG.md</a> | What changed in each version |
 | <a href={`${REPO_URL}/blob/main/ACCESS.md`}>ACCESS.md</a> | The access rules: which kinds of request may reach which data, and how the tool tells its own pages apart from other websites and other computers |
 
-The description of the API, the details of the audit trail and the development setup are in the README and in the <a href={`${REPO_URL}/tree/main/docs`}>docs folder</a>. These documents are being reorganised, so if a link above no longer opens, start from the <a href={`${REPO_URL}/blob/main/README.md`}>README</a> or browse the <a href={`${REPO_URL}/tree/main/docs`}>docs folder</a>.
+All of these except the README, SECURITY.md, CHANGELOG.md and ACCESS.md are in the <a href={`${REPO_URL}/tree/main/docs`}>docs folder</a>. These documents are being reorganised, so if a link above no longer opens, start from the <a href={`${REPO_URL}/blob/main/README.md`}>README</a> or browse the <a href={`${REPO_URL}/tree/main/docs`}>docs folder</a>.
 
 ## The technology
 
@@ -37,7 +39,7 @@ The description of the API, the details of the audit trail and the development s
 
 ## Building from source
 
-The [Install and run](../install/) page uses ready-made images, which is the right choice for almost everyone. The README calls that "Way 1". "Way 2" builds the tool on your own computer from the source code. It is slower, because it downloads and compiles the packages the tool is made of, but it needs nothing from Docker Hub and lets you read or change the code.
+The [Install and run](../install/) page uses ready-made images, which is the right choice for almost everyone. The other way builds the tool on your own computer from the source code. The developer guide calls it "Running with Docker, built from source". It is slower, because it downloads and compiles the packages the tool is made of, but it needs nothing from Docker Hub and lets you read or change the code.
 
 You need Docker Desktop running, and Git, the program that downloads repositories.
 
@@ -54,7 +56,7 @@ Things to know if you use this way:
 - **They are separate installations.** Each keeps its own copy of the AI models and its own `harmonisation-data` folder next to its own compose file. To carry your work from one to the other, stop both and copy the `harmonisation-data` folder across before you start.
 - **The backup scripts are already there**, in the `scripts` folder of the clone. See [Your data and backups](../data-and-backups/).
 
-To run the backend and frontend directly, with no Docker, for development work, see the "Running locally" section of the <a href={`${REPO_URL}/blob/main/README.md`}>README</a>. It needs Python 3.10 or newer, Node.js 18 or newer, and an AI provider.
+To run the backend and frontend directly, with no Docker, for development work, see the "Running without Docker" section of the <a href={`${REPO_URL}/blob/main/docs/development.md`}>developer guide</a>. It needs Python 3.10 or newer, Node.js 18 or newer, and an AI provider.
 
 ## The interactive API page
 
@@ -62,21 +64,21 @@ The backend describes its own API. While the tool is running, open this address 
 
 <Code code="http://localhost:8000/docs" lang="txt" />
 
-The page lists every address the backend answers, grouped by area (codebook, studies, initialise, mappings, AI configuration, AfPO, download), with the inputs each one takes and the answers it gives. You can try a request from the page. Requests made there act on your real data: a delete really deletes.
+The page lists every address the backend answers in one long list under the heading **default**, with the inputs each one takes and the answers it gives. The addresses are not grouped under separate headings, but each one starts with the name of its area: `/api/codebook`, `/api/studies`, `/api/initialise`, `/api/mappings`, `/api/download`, `/api/ai-config` and `/api/afpo`. You can try a request from the page. Requests made there act on your real data: a delete really deletes.
 
-The main addresses are also listed in the "API overview" table of the <a href={`${REPO_URL}/blob/main/README.md`}>README</a>.
+The main addresses are also listed in the "API overview" table in <a href={`${REPO_URL}/blob/main/docs/api.md`}>docs/api.md</a>.
 
 ## Known limitation: the API has no login
 
 The tool has no user accounts and the API asks for no password. Anyone who can reach ports 8000 and 8080 can read, download, change and delete everything in the tool, including participant data.
 
-For that reason the tool listens on your own computer only by default. **Do not expose it beyond your own computer or a network you trust**, and never forward its ports to the internet. The protections that are in place, and the settings `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS` that open the tool to a network on purpose, are explained in [Your data and backups](../data-and-backups/#who-can-reach-the-tool). The <a href={`${REPO_URL}/issues`}>issue list</a> on GitHub tracks the work on this gap.
+For that reason the tool listens on your own computer only by default. **Do not expose it beyond your own computer or a network you trust**, and never forward its ports to the internet. The protections that are in place, and why the settings `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS` do not yet give other computers a working tool, are explained in [Your data and backups](../data-and-backups/#who-can-reach-the-tool). The <a href={`${REPO_URL}/issues`}>issue list</a> on GitHub tracks the work on this gap.
 
 ## Reporting problems
 
 - Something does not work: see [Troubleshooting](../troubleshooting/), then open an <a href={`${REPO_URL}/issues`}>issue</a>. Never include participant data.
-- A security weakness: follow the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>. Do not open a public issue.
+- A security weakness: follow the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>. Do not open a public issue. The private way to do it is GitHub's own form: open the repository's **Security** tab and click **Report a vulnerability**. Only the maintainers can read what you send there. The policy file itself does not yet give a contact address.
 
 ## Licence
 
-The tool is released under the MIT licence, a short and permissive open-source licence. You may use, copy, change and share the software, including for commercial work, as long as the licence text stays with it. It comes with no warranty.
+The README states that the tool is released under the MIT licence, a short and permissive open-source licence. The repository does not yet contain a separate licence file with the full text. You may use, copy, change and share the software, including for commercial work, as long as the licence text stays with it. It comes with no warranty.

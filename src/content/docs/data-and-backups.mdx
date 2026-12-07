@@ -210,7 +210,9 @@ curl -o scripts/restore.sh ${RAW_URL}/scripts/restore.sh`} lang="sh" />
    Starting the backend again...
    ```
 
-   The numbers in the file name are the date and time, and the size will differ. A new folder, `harmonisation-backups`, holds the backup file. The name has the pattern `mht-backup-<date>.tar.gz`. A `.tar.gz` file is one compressed file that holds a whole folder, like a ZIP.
+   Between these lines Docker prints a few lines of its own, such as `Container mht-backend-1  Stopping` and `Container mht-backend-1  Started`. They are normal.
+
+   The numbers in the file name are the date and time, and the size will differ. On Windows the size is shown in MB, for example `(0.0 MB)` for a very small backup, and the folder is written with a backslash: `harmonisation-backups\mht-backup-...`. A new folder, `harmonisation-backups`, holds the backup file. The name has the pattern `mht-backup-<date>.tar.gz`. A `.tar.gz` file is one compressed file that holds a whole folder, like a ZIP.
 
    If the tool was not running, the first line reads `Backend not running (or Docker not found): copying as is. Make sure the app is not in use.` That is fine as long as the tool really is stopped.
 
@@ -329,7 +331,7 @@ The Windows and the Mac/Linux scripts make the same kind of file, so a backup ma
 
    **If this goes wrong**
 
-   - *`Backup not found: ...`* The file name or folder in the command is wrong. Check the name in the `harmonisation-backups` folder.
+   - *`Backup not found: ...`* The file name or folder in the command is wrong. Check the name in the `harmonisation-backups` folder. On Windows this message is followed by several red lines that start with `At ...` and `CategoryInfo`; they only repeat the same message and can be ignored.
    - *`... does not look like an MHT backup (unexpected files inside). Nothing was changed.`* The file was not made by the backup script. The restore script only accepts files in which everything sits inside a `harmonisation-data` folder. Your current data is untouched.
    - *`... could not be read.`* The backup file is damaged or incomplete. Use another backup.
 
@@ -398,49 +400,32 @@ If there is no `host_ip` line, or it says `0.0.0.0`, your file is an old one or 
 
 ### Opening the tool to other computers on purpose
 
-You can let other devices on your network open the tool. Think carefully before you do.
+**In the current version this does not give your colleagues a working tool.** Read this section before you try it.
 
-**The risks.** Everyone on that network then has full access, with no password: they can read and download participant data, change your mappings, and delete all of it. The tool cannot tell these people apart and does not record who connected. The audit trail records the operator name that someone typed, not who they really were. If you open the tool on a network, treat everyone who was on that network during that time as having had access to the data. Do this only on a network you trust, never on public or guest Wi-Fi, and never by forwarding the ports to the internet. Check first that your data-sharing agreements and your institution's rules allow it.
-
-Two settings control it:
+The tool has two settings for opening it to a network:
 
 | Setting | What it does | Example |
 |---|---|---|
 | `MHT_BIND_ADDRESS` | The address on which Docker opens the two ports. The default is `127.0.0.1` (this computer only). `0.0.0.0` means every network the computer is connected to | `0.0.0.0` |
-| `MHT_ALLOWED_HOSTS` | The names or addresses that other people will type to reach the tool, separated by commas. Without this, the tool refuses their requests with `Invalid host header` | `192.168.1.20,lab-pc.local` |
+| `MHT_ALLOWED_HOSTS` | The names or addresses under which the working part of the tool (port 8000) accepts requests, separated by commas. Without this it refuses them with `Invalid host header` | `192.168.1.20,lab-pc.local` |
 
-The way to set them that works on every system is a small text file called `.env`, placed in your `mht` folder next to `docker-compose.hub.yml`. Docker reads it at every start.
+They are set in a small text file called `.env`, placed in your `mht` folder next to `docker-compose.hub.yml`.
 
-<Steps>
+**What happens if you set them, and why it is not useful yet.** We tested this on the current version:
 
-1. Stop the tool
+- A colleague who opens `http://<your computer's address>:8080` gets the tool's pages, but **the pages stay empty and nothing can be saved**. The pages are built to fetch their data from `localhost:8000`, and on your colleague's computer `localhost` means *their* computer, not yours.
+- Even if the pages could reach your computer, the tool refuses every upload, save and delete that comes from a page not opened under `localhost`, with the message `Cross-site request refused`. That is the protection described above, and it has no setting to relax it.
+- If your colleague types a name such as `lab-pc.local` and not a number address, the pages do not open at all. The browser shows `Blocked request. This host ("lab-pc.local") is not allowed.`
+- Meanwhile the working part of the tool on port 8000 **is** open to the network. Anyone on that network who knows how to send requests with a program, without a browser, can read and download your uploaded data, change mappings and delete everything, with no password.
 
-   Press <kbd>Ctrl</kbd> + <kbd>C</kbd>, then run `docker compose -f docker-compose.hub.yml down`.
+So opening the tool to a network today gives you the risk without the benefit. **Our advice: leave both settings alone.**
 
-2. Create the `.env` file
+**What to do when several people need to work on the same mappings.** Use one of these:
 
-   With a plain text editor (Notepad on Windows, TextEdit in plain-text mode on a Mac), make a file named exactly `.env` in your `mht` folder with these two lines. Replace the example address with your computer's own address or name on the network:
+- Work on one computer, in turns or side by side. Each person types their own name in the **Operator name (audit)** box on the Map Studies page before they save, so the audit trail shows who decided what.
+- Each person installs the tool on their own computer. Pass the work from one person to the next with a backup, as described under [Moving your work to another computer](#moving-your-work-to-another-computer). Only one person should be working on it at a time, because a restore replaces everything on the receiving computer.
 
-   ```
-   MHT_BIND_ADDRESS=0.0.0.0
-   MHT_ALLOWED_HOSTS=192.168.1.20,lab-pc.local
-   ```
-
-3. Start the tool and test from another device
-
-   Run `docker compose -f docker-compose.hub.yml up`. Then, on another device on the same network, open a browser and go to your computer's address followed by `:8080`, for example `http://192.168.1.20:8080`. Check that the pages load and that they show your studies before you rely on this setup.
-
-4. Close it again when you are done
-
-   Stop the tool, delete the `.env` file (or the two lines in it), and start the tool again. Run the check from the section above to confirm that `host_ip` is back to `127.0.0.1`.
-
-</Steps>
-
-On a Mac or Linux computer you can also set the address for a single start without a file:
-
-```sh
-MHT_BIND_ADDRESS=0.0.0.0 docker compose -f docker-compose.hub.yml up
-```
+If you set these two settings in the past, close the tool again: stop it, delete the `.env` file (or the two lines in it), start it, and run the check from the section above to confirm that `host_ip` is back to `127.0.0.1`. Treat everyone who was on that network during that time as having had access to the data.
 
 ## Stopping and restarting
 
@@ -463,7 +448,7 @@ Each time the tool is updated, the new ready-made copies (Docker calls them *ima
 
 2. Find the name of the older build
 
-   On [Docker Hub](https://hub.docker.com/), open the pages for `atwine/mht-backend` and `atwine/mht-frontend` and look at the **Tags** tab on each. Tags are listed with their dates. Pick the same tag name, such as `main-1a2b3c4`, for both.
+   On [Docker Hub](https://hub.docker.com/), open the pages for `atwine/mht-backend` and `atwine/mht-frontend` and look at the **Tags** tab on each. Tags are listed with their dates. Pick the same tag name, such as `main-1a2b3c4`, for both. Choose a name that starts with `main-`. The list also holds names that start with `eval`; those are test builds and are not meant for normal use.
 
 3. Edit the compose file
 
