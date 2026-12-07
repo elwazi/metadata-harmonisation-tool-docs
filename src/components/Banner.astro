@@ -13,6 +13,41 @@ const isHome = id === '' || id === 'index';
 )}
 <Default />
 
+<script>
+  // Two repairs for people who use a keyboard or a screen reader.
+  // A table too wide for the screen scrolls sideways; making it focusable lets
+  // the arrow keys scroll it.
+  const tables = [...document.querySelectorAll<HTMLTableElement>('.sl-markdown-content table')];
+  const markScrollable = () =>
+    tables.forEach((t) => {
+      if (t.scrollWidth > t.clientWidth) t.tabIndex = 0;
+      else t.removeAttribute('tabindex');
+    });
+  markScrollable();
+  addEventListener('resize', markScrollable, { passive: true });
+
+  // Regions need a name of their own. The theme marks a code block as a
+  // region only when it scrolls, and does so after the page has loaded, so
+  // the names are given then, and again when the window changes size.
+  const nameRegions = () => {
+    document.querySelectorAll('pre[role="region"]').forEach((pre, i) => {
+      if (!pre.hasAttribute('aria-label')) pre.setAttribute('aria-label', `Code example ${i + 1}`);
+    });
+    const seen = new Map<string, number>();
+    document.querySelectorAll('aside.starlight-aside[aria-label]').forEach((aside) => {
+      const base = aside.getAttribute('data-label') ?? aside.getAttribute('aria-label')!;
+      aside.setAttribute('data-label', base);
+      const n = (seen.get(base) ?? 0) + 1;
+      seen.set(base, n);
+      aside.setAttribute('aria-label', n === 1 ? base : `${base} ${n}`);
+    });
+  };
+  const later = () => setTimeout(nameRegions, 300);
+  if (document.readyState === 'complete') later();
+  else addEventListener('load', later);
+  addEventListener('resize', later, { passive: true });
+</script>
+
 <style>
   /* Phones: the same list opens from the menu button in the header
      (Sidebar.astro), so nothing is drawn here. */

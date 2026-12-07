@@ -144,3 +144,8 @@ html[data-has-sidebar] { --sl-content-width: 56rem; }
 /* Very wide windows: slightly larger text keeps the long lines readable. */
 @media (min-width: 100em) { html[data-has-sidebar] .sl-markdown-content { font-size: 1.125rem; } }
 html:not([data-has-sidebar]) { --sl-content-width: 72rem; }
+
+/* Checklists: real tick boxes, each one named by the line beside it. */
+.sl-markdown-content ul.checklist { list-style: none; padding-inline-start: 0; }
+.checklist label { display: flex; align-items: baseline; gap: 0.65rem; cursor: pointer; }
+.checklist input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; translate: 0 0.15rem; accent-color: var(--sl-color-accent); }
