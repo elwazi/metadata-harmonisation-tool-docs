@@ -12,6 +12,7 @@ export const stops = [
 
 // Pages that are not stops on the line: things you look up when you need them.
 export const more = [
+  { slug: 'about', title: 'About the tool' },
   { slug: 'worked-example', title: 'Worked example' },
   { slug: 'data-and-backups', title: 'Your data and backups' },
   { slug: 'troubleshooting', title: 'Troubleshooting' },

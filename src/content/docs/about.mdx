@@ -1,0 +1,111 @@
+---
+title: About the tool
+description: What the Metadata Harmonisation Tool is, who it is for, what it can and cannot do, who is behind it, and how it is checked before each release.
+---
+
+import { REPO_URL } from '../../site.mjs';
+
+This page is for anyone deciding whether the tool fits their work: what it is, who it is for, what it can and cannot do, and how it is checked before a new version reaches you. If you already know you want it, go straight to [Install and run](../install/).
+
+## What it is
+
+The Metadata Harmonisation Tool helps you bring datasets from different studies into one shared shape.
+
+Two studies rarely name the same thing the same way. One calls a participant's weight `wt` and records it in kilograms. Another calls it `body_weight_lb` and records it in pounds. Before the two can be analysed together, somebody has to work out which variables mean the same thing and how to convert the values. That work is called **harmonisation**, and it is usually done by hand in a spreadsheet, one variable at a time.
+
+The tool speeds that up. You give it:
+
+- a **codebook**: the standard list of variables you want every study to end up with, and
+- for each study, a **list of its variables**.
+
+An AI model reads each study variable, writes a plain-language description of it, and suggests the codebook variable it most likely matches. **You decide.** You review every suggestion, accept or change it, say how the values should be converted, and download the result.
+
+It is a web application, but it does not live on the internet. It runs on your own computer and you open it in your web browser at an address that exists only on your machine.
+
+## Who it is for
+
+- **Researchers and data managers** who combine data from several studies, cohorts or sites, and need the variables to line up.
+- **Consortium data teams** who maintain a shared codebook and want each member study mapped to it in the same way, with a record of who decided what.
+- **Bioinformatics and HPC (high-performance computing) groups** who hold large or sensitive datasets that must not be uploaded anywhere. The tool works from the *list of variables* and, if you choose, a small sample of rows. Your full dataset never has to enter it.
+
+You do not need to be a programmer. You need to be able to install one program (Docker Desktop), save a spreadsheet as a CSV file, and type a few commands that this guide gives you word for word.
+
+## What it can do
+
+| What | In a few words | Where the guide explains it |
+|---|---|---|
+| Describe your variables | The AI turns short names such as `sbsmk` into plain descriptions such as "smoking status" | [Step 3: Initialise](../steps/initialise/) |
+| Suggest matches | For each study variable it ranks the codebook variables by how well they fit, with a score | [Step 4: Map Studies](../steps/map-studies/) |
+| Keep you in charge | Every variable is marked by you: mapped, to reconsider, or unmappable, with room for notes | [Step 4: Map Studies](../steps/map-studies/#the-four-statuses) |
+| Convert values | A formula for numbers (for example pounds to kilograms) or a lookup table for codes (for example `F` to `Former`), with a preview before you save | [Writing a transformation](../steps/map-studies/#writing-a-transformation) |
+| Record who decided what | Every saved decision is written to an audit trail with the time and the name of the person | [The audit trail](../steps/map-studies/#the-audit-trail) |
+| Give you the results as files | The mapping table, your sample data converted, a validation report, and the audit log | [Step 5: Download Results](../steps/download-results/) |
+| Convert a full dataset on your own computer | A downloadable script applies your mappings to the complete data file, so the full data never passes through the tool | [The transform script](../steps/download-results/#the-transform-script-download-script) |
+| Match population names | Optional: population and ethnicity values are matched to AfPO, the African Population Ontology | [AfPO mapping](../steps/initialise/#afpo-populationethnicity-mapping-off-by-default) |
+| Work without the internet | The AI that comes with the tool runs on your computer. After the first download you can work offline | [Install and run](../install/#common-questions) |
+| Use a different AI | A model on your own server, or a commercial provider, if your data rules allow it | [Using a different AI provider](../steps/initialise/#using-a-different-ai-provider) |
+| Back up and move your work | Two ways to back up, and how to restore on the same or another computer | [Your data and backups](../data-and-backups/) |
+
+It runs on Windows, macOS and Linux.
+
+## What it does not do
+
+It is better to know these before you start than to find them out halfway.
+
+- **It does not decide for you.** The AI suggests; it can be wrong. Nothing counts as mapped until you mark it. Read the suggestion, the description and the sample values before you accept.
+- **It has no login and is not a shared server.** It is opened only from the computer it runs on. Several people can work on the same mappings by taking turns on one computer or by passing a backup along. See [Working on the same mappings with colleagues](../data-and-backups/#working-on-the-same-mappings-with-colleagues).
+- **It does not clean your data.** It renames variables and converts values. It does not find duplicates, fix typing mistakes or fill in missing values.
+- **It does not combine columns or split one column into several.** Each study variable maps to one codebook variable.
+- **It does not encrypt or back up your data for you.** See [What the tool does not do for you](../data-and-backups/#what-the-tool-does-not-do-for-you).
+- **The transform script is marked Beta.** It is a first version. It tells you what it could not convert, and you should read its report.
+
+## Where your data goes
+
+Nowhere, unless you choose otherwise. The tool, the AI models and your files all stay on your computer. Nothing is uploaded to the people who make the tool, and there is no usage tracking.
+
+Two optional features contact GitHub, and neither sends your data: one checks for a newer list of population terms, and one looks up whether a new term has already been requested. If you choose a commercial AI provider in place of the built-in one, the variable names and descriptions you process are sent to that provider. All of this is set out in [Your data and backups](../data-and-backups/#two-background-features-that-use-the-internet).
+
+## How the tool is checked
+
+You are trusting this tool with decisions about research data, so here is what stands between a change to the code and the version you download.
+
+**Automated tests.** The tool comes with more than 140 automated tests. A test is a small program that uses one part of the tool and fails if the result is not what it should be. They are run before a change is released. Among other things they check that:
+
+- the script you download gives **the same output as the tool itself, cell for cell**, on a study built to include the awkward cases: formulas, lookup tables, missing columns, empty cells and values that cannot be converted;
+- a variable with no transformation is copied exactly as it is, text included;
+- the tool refuses requests that do not come from its own pages on your own computer;
+- error messages do not repeat file paths, keys or values from your data;
+- clearing the workspace removes what it says it removes.
+
+**Security scans on every change.** Each time the code changes, and once a week even when it does not, four scanners run automatically:
+
+| Scanner looks for | Why it matters |
+|---|---|
+| Passwords and keys left in the code | A leaked key lets a stranger use someone's account |
+| Python libraries with known security holes | The tool is built on other people's code; a hole there is a hole here |
+| JavaScript libraries with known security holes | The same, for the part that draws the pages |
+| Risky patterns in the tool's own code | Mistakes that are known to lead to security problems |
+
+**Review before release.** New work is done on a working copy of the code, moved to a test copy, and reaches the released version only through a reviewed request. The ready-made images you download are built from that released version and from nowhere else.
+
+**This guide is checked against the running tool.** The steps, messages and file names in these pages were compared with the released version by running it, including the whole [worked example](../worked-example/). The guide is updated when the tool changes.
+
+**What has not been done.** In the interest of honesty:
+
+- The tool has **not** been independently audited or certified by an outside body.
+- The quality of the AI's suggestions has **not** been measured against a reference set of correct mappings. How good they are depends on your variable names, your descriptions and the model you use. This is why every suggestion waits for your review.
+- The validation report in each download tells you, variable by variable, how many values were converted and how many could not be. Read it every time. See [Step 5: Download Results](../steps/download-results/).
+
+If you find something that does not behave as described, please tell us: see [How to ask for help](../troubleshooting/#how-to-ask-for-help).
+
+## Who is behind it
+
+The tool is built for the <a href="https://elwazi.org">eLwazi Open Data Science Platform</a>, which supports data science for health research in Africa. The source code is public: anyone can read it, check it and suggest changes in the <a href={REPO_URL}>repository on GitHub</a>.
+
+For the licence, the technology the tool is built with, and how versions work, see the [Reference](../reference/) page.
+
+## Where next
+
+- To try it on sample files in about half an hour: the [worked example](../worked-example/).
+- To install it: [Install and run](../install/).
+- To see what your own files need to look like first: [Prepare your files](../prepare-files/).

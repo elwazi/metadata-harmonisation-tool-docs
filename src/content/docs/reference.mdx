@@ -74,6 +74,41 @@ The tool has no user accounts and the API asks for no password. Anyone who can r
 
 For that reason the tool listens on your own computer only, and it has no setting to open it to a network. **Never forward its ports to the internet or to another computer.** The protections that are in place, and what happened to the old settings `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS`, are explained in [Your data and backups](../data-and-backups/#who-can-reach-the-tool). The <a href={`${REPO_URL}/issues`}>issue list</a> on GitHub tracks the work on this gap.
 
+## Versions and updates
+
+**How a new version reaches you.** Each release is published as a pair of ready-made images on Docker Hub, one for the pages and one for the working part. The newest release always carries the name `latest`, and that is what the [Install and run](../install/) commands download. Every release is also kept under a permanent name of the form `main-1a2b3c4`, where the seven characters identify that exact build, so an older one can always be fetched again.
+
+**How versions are numbered.** Releases have numbers such as `0.8.24`, and the last number goes up with each release. The <a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>change log</a> lists what changed under each number, newest first, in plain words and grouped as **Security**, **Fixed** and **Added**. Its top section is called **Unreleased**: it holds changes that have not been given a number yet. Some of them may already be in the newest build, so read that section too when you want to know what is new.
+
+**How to tell which build you have.** Run this in a terminal:
+
+```sh
+docker image ls atwine/mht-backend
+```
+
+<div class="see">
+
+**You should see**
+
+One line for each build on your computer, with the name under **TAG** (`latest`, or a `main-` name) and its age under **CREATED**, for example `About an hour ago` or `8 weeks ago`. Compare the age with the dates in the change log, or with the dates on the **Tags** tab of `atwine/mht-backend` on [Docker Hub](https://hub.docker.com/).
+
+</div>
+
+<div class="wrong">
+
+**If this goes wrong**
+
+- *The list is empty.* The tool has not been downloaded on this computer yet. See [Install and run](../install/).
+- *The version number at the bottom of the tool's left menu does not match the change log.* That number is not updated with every release at present. Go by the command above.
+
+</div>
+
+**How to update.** Download the small file again, then `pull`, then `up`: the three commands are under [Updating to the newest version](../install/#updating-to-the-newest-version). Updating never touches your data. Make a [backup](../data-and-backups/#back-up-your-work) first all the same, because an older version may not be able to read data saved by a newer one if you ever need to go back.
+
+**How to go back.** If a new version misbehaves, you can run an older build: see [Going back to an older version](../data-and-backups/#going-back-to-an-older-version). Then please [tell us what went wrong](../troubleshooting/#how-to-ask-for-help), so that it can be fixed.
+
+**How this guide keeps up.** The guide describes the newest release. When a page describes something that older copies of the tool do differently, it says so and tells you to update.
+
 ## Reporting problems
 
 - Something does not work: see [Troubleshooting](../troubleshooting/), then open an <a href={`${REPO_URL}/issues`}>issue</a>. Never include participant data.
