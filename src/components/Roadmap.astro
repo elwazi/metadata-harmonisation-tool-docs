@@ -10,7 +10,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <p>
       Follow the red line. Each stop is one page, and each page tells you what to do, what you
       should see, and what to do if it goes wrong. The tool runs on your own computer, so your
-      data never leaves it.
+      data never leaves it, unless you choose an{' '}
+      <a href={`${base}/steps/initialise/#using-a-different-ai-provider`}>online AI provider</a>.
     </p>
     <div class="actions">
       <a class="start" href={`${base}/${stops[0].slug}/`}>Start at the first stop</a>
@@ -79,7 +80,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   .start:hover { background: var(--sl-color-accent-high); }
   .intro .aside { font-size: 1rem; }
-  .aside a { color: var(--sl-color-text-accent); }
+  .intro p a { color: var(--sl-color-text-accent); }
 
   .path {
     list-style: none;

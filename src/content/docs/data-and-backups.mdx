@@ -14,7 +14,7 @@ This page answers five questions:
 4. [How do I go back to an older version of the tool?](#going-back-to-an-older-version)
 5. [How do I delete everything?](#deleting-your-data)
 
-The short version: all of your work is in one ordinary folder called `harmonisation-data`, next to the `docker-compose.hub.yml` file you downloaded when you installed the tool. Nothing is sent anywhere else. That folder holds participant data, so treat it, and every copy of it, as you treat the data itself.
+The short version: all of your work is in one ordinary folder called `harmonisation-data`, next to the `docker-compose.hub.yml` file you downloaded when you installed the tool. Nothing is sent anywhere else, unless you choose an [online AI provider](../steps/initialise/#using-a-different-ai-provider). That folder holds participant data, so treat it, and every copy of it, as you treat the data itself.
 
 Every command on this page is run in a terminal, from inside the folder you made during [installation](../install/) (called `mht` in that guide).
 
@@ -479,7 +479,7 @@ To return to the newest version later, download a fresh copy of `docker-compose.
 
 ## Two background features that use the internet
 
-Your data never leaves your computer. Two optional features contact GitHub, and neither sends your files:
+Your data never leaves your computer, unless you choose an online AI provider (see the last paragraph of this section). Two optional features contact GitHub, and neither sends your files:
 
 - **The AfPO term list.** AfPO is the African Population Ontology, a standard list of population and ethnic group names. Each time the tool starts, it checks GitHub for a newer release of the list and swaps it in. If the check fails because you are offline, the tool keeps the list it has and starts as normal.
 - **The duplicate check for new AfPO terms.** Before you ask for a new term to be added to AfPO, the tool searches GitHub to see whether someone has already asked for it. The search sends the term you are asking about. GitHub allows 10 such searches a minute. If you map large datasets with many unmatched population values, you can raise this to 30 by putting a GitHub token in the `.env` file as `GITHUB_TOKEN=...`. A token is a kind of password, so keep the `.env` file private. No token is needed to use the feature.

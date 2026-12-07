@@ -8,7 +8,7 @@ import { RAW_URL, APP_URL } from '../../site.mjs';
 
 This page takes you from nothing installed to the tool open in your web browser. You do not need to install Python, and you do not need to download the tool's source code.
 
-**How it works, in one paragraph.** The tool is packaged with a free program called **Docker**. Docker downloads ready-made copies of the tool (Docker calls them *images*) and runs them for you in the background. You then use the tool in your normal web browser, at an address that only exists on your own computer. Nothing is uploaded anywhere: the tool, the AI models it uses, and your data all stay on your machine.
+**How it works, in one paragraph.** The tool is packaged with a free program called **Docker**. Docker downloads ready-made copies of the tool (Docker calls them *images*) and runs them for you in the background. You then use the tool in your normal web browser, at an address that only exists on your own computer. Nothing is uploaded anywhere: the tool, the AI models it uses, and your data all stay on your machine, unless you later choose an [online AI provider](../steps/initialise/#using-a-different-ai-provider).
 
 **How long it takes.** About 30 minutes the first time, and almost all of that is waiting for downloads. Every start after the first takes well under a minute.
 
@@ -283,6 +283,6 @@ Updating never touches your `harmonisation-data` folder.
 
 **Can my colleagues open the tool from their computers?** No, and that is on purpose: the tool has no login and holds participant data, so it can be opened only from the computer it runs on. There is no setting that changes this. What to do when several people need to work on the same mappings is explained in [Your data and backups](../data-and-backups/#working-on-the-same-mappings-with-colleagues).
 
-**Can I use a different AI, such as OpenAI or a model on our own server?** Yes. The **AI Configuration** panel in the tool's left menu lets you choose a different provider. The bundled, local one needs no account and keeps everything on your machine, which is why it is the default.
+**Can I use a different AI, such as OpenAI or a model on our own server?** Yes. The **AI Configuration** panel in the tool's left menu lets you choose a different provider. The bundled, local one needs no account and keeps everything on your machine, which is why it is the default. An online provider receives your variable names, descriptions and study context: read [Using a different AI provider](../steps/initialise/#using-a-different-ai-provider) before you switch.
 
 **I am a developer and want to build it from the source code.** See the [Reference](../reference/) page.
