@@ -4,6 +4,7 @@ description: What the Metadata Harmonisation Tool is, who it is for, what it can
 ---
 
 import { REPO_URL } from '../../site.mjs';
+import Architecture from '../../components/Architecture.astro';
 
 This page is for anyone deciding whether the tool fits their work: what it is, who it is for, what it can and cannot do, and how it is checked before a new version reaches you. If you already know you want it, go straight to [Install and run](../install/).
 
@@ -64,6 +65,112 @@ It is better to know these before you start than to find them out halfway.
 Nowhere, unless you choose otherwise. The tool, the AI models and your files all stay on your computer. Nothing is uploaded to the people who make the tool, and there is no usage tracking.
 
 Two optional features contact GitHub, and neither sends your data: one checks for a newer list of population terms, and one looks up whether a new term has already been requested. If you choose a commercial AI provider in place of the built-in one, the variable names and descriptions you process are sent to that provider. All of this is set out in [Your data and backups](../data-and-backups/#two-background-features-that-use-the-internet).
+
+## How the parts are connected
+
+This section is for readers who want the technical picture: system administrators, HPC staff, and anyone who has to explain to a data protection officer where the data goes. You do not need it to use the tool.
+
+The tool is three programs that run side by side inside Docker, plus two places on your disk where things are kept. Docker runs each program in its own sealed box, called a *container*.
+
+<Architecture />
+
+Each number in the drawing is one connection:
+
+| No. | From, to | What travels | How |
+|---|---|---|---|
+| 1 | Your browser to the **Pages** | The screens of the tool: text, buttons, layout | Web requests to `localhost:8080`. The port is open on your own computer only (`127.0.0.1`) |
+| 2 | Your browser to the **Working part** | Everything you do: the files you upload, the mappings you save, the files you download | Web requests to `localhost:8000`, also open on your own computer only. The working part refuses any upload, save or delete that does not come from the tool's own pages |
+| 3 | The **Working part** to **Ollama** | Variable names, descriptions and passages from your context document go in. Descriptions and embeddings (lists of numbers that stand for meaning) come back | Web requests to `http://ollama:11434`, on a private network that Docker sets up between the containers |
+| 4 | **Ollama** and the **AI model store** | The two AI models, read from disk when they are needed | A storage area that Docker manages, called the `ollama_data` volume |
+| 5 | The **Working part** and **harmonisation-data** | Your uploaded files, the AI's descriptions and suggestions, your mappings, the audit trail, the logs | Ordinary files in a folder next to `docker-compose.hub.yml`, and one small database file (SQLite) inside it |
+| 6 | Your computer to the **download sites** | The tool's ready-made images, from Docker Hub, and the two AI models, from Ollama's own model library | Only when you run `pull`, and at the very first start |
+| 7 | The **Working part** to **GitHub** | A check for a newer list of population terms, and a search for a term you are about to request. Never your data | Only if you use the optional AfPO feature. See [Two background features that use the internet](../data-and-backups/#two-background-features-that-use-the-internet) |
+| 8 | The **Working part** to **another AI provider** | The same texts as in connection 3 | Only if you replace Ollama with another provider in **AI Configuration** |
+
+Three things in this picture are worth pointing out:
+
+- **Ollama has no door to the outside.** Ports 8080 and 8000 are opened to your own computer. Port 11434, Ollama's, is not opened at all: only the working part, inside Docker, can reach it. Your browser cannot, and neither can another computer.
+- **The pages never talk to the AI.** Your browser asks the working part, and the working part asks Ollama. The AI is one step further in.
+- **Your work and the AI models are stored apart.** Your work is in a normal folder that you can see, copy and back up. The models are in Docker's own storage. Deleting the models never touches your work, and the reverse. See [Where your work is kept](../data-and-backups/#where-your-work-is-kept).
+
+The programming languages and libraries behind each part are listed on the [Reference](../reference/#the-technology) page.
+
+## Ollama: the AI that comes with the tool
+
+### What Ollama is
+
+<a href="https://ollama.com">Ollama</a> is a free, open-source program that runs AI language models on an ordinary computer. A language model is a very large file of numbers, and it does nothing by itself. Ollama is the engine that loads that file into memory, takes a piece of text, and gives back the model's answer.
+
+The well-known AI services run their models in a company's data centre, and your text travels there. Ollama runs the model on your own machine, so the text stays where it is.
+
+Ollama is made by a separate project, not by the people who make this tool. The tool includes it so that you do not have to install or set up anything yourself.
+
+### What it brings to the tool
+
+| What you get | Why it matters |
+|---|---|
+| **Your variable names and documents stay on your computer** | Variable names, descriptions and study protocols can be confidential. Nothing is sent to an AI company, so there is nothing to clear with a data access committee for this step |
+| **No account, no key, no bill** | You do not sign up anywhere. Running it costs nothing but electricity |
+| **It works offline** | After the first download the tool needs no internet connection. That suits secure rooms, HPC nodes with no outside access, and poor connections |
+| **The same result tomorrow** | The models are files on your disk. They do not change until you update them, whereas an online service can change its model at any time |
+| **It can be swapped out** | If you have a stronger model on your own server, or your rules allow a commercial provider, you can point the tool at that. See [Using a different AI provider](../steps/initialise/#using-a-different-ai-provider) |
+
+What it costs you:
+
+- **Memory.** The models need room in memory while they work. This is why the tool asks for about 8 GB of free RAM.
+- **Disk space.** The two models take about 2.3 GB, on top of the Ollama program itself.
+- **Time.** On a laptop with no graphics card, writing one description takes seconds, not a blink, so a study with hundreds of undescribed variables takes a while. See [How long it takes](../steps/initialise/#how-long-it-takes).
+- **A smaller model.** The built-in chat model is small enough to run on a laptop. It is good at expanding short variable names, and less capable than the large models behind commercial services. This is one more reason every suggestion waits for your review.
+
+### The two models and what each one does
+
+The tool uses two models, for two different jobs:
+
+| Model | Kind | Its job in the tool | Size on disk |
+|---|---|---|---|
+| `llama3.2:3b` | Chat model: it reads text and writes text | Writes a plain-language description for each study variable that has none. For example, it turns `sbsmk` into "smoking status" | About 2 GB |
+| `nomic-embed-text` | Embedding model: it turns a text into a list of numbers that stands for its meaning | Turns every variable name and description into such a list, so that the tool can measure how close two meanings are | About 0.3 GB |
+
+The AI does not pick your matches. The chat model writes descriptions, and the embedding model turns texts into numbers. The **ranking** of codebook variables is then ordinary arithmetic done by the working part: it compares the numbers and sorts the results. The score you see in Map Studies comes from that arithmetic. [How the score is worked out](../steps/initialise/#how-the-score-is-worked-out) explains it.
+
+### What the models are given, and what they are not
+
+When you run Initialise, the working part sends Ollama:
+
+- the **names** of your variables,
+- the **descriptions** you supplied, and the ones the chat model has just written,
+- **passages from your context document**, if you uploaded one, so that the description can use what the study protocol says.
+
+The **rows of your example data are not sent to the models.** They are used by the working part only, to show you sample values and to build the transformed download.
+
+### How it starts, step by step
+
+This is what happens behind the terminal window when you run the `up` command from [Install and run](../install/):
+
+1. Docker starts the Ollama container first.
+2. Ollama checks whether the two models are in its store. **The first time they are not**, so it downloads them. This is the long wait on a first start. After that the check takes a moment.
+3. Ollama prints `[ollama-entrypoint] models ready — serving.` From then on it waits for requests.
+4. Docker asks Ollama every five seconds whether it is ready. Only when the answer is yes does it start the working part, and after that the pages.
+5. When you click **Test Connection** in the tool, the working part asks Ollama whether each of the two models is there and ready, and shows you a green tick for each.
+6. When you click **Run Recommendation Engine**, the working part sends its requests to Ollama one after another and waits for each answer.
+
+If step 2 is interrupted, for example by a lost connection, start the tool again: Ollama picks the download up where it stopped.
+
+### Where the models are kept, and how to remove them
+
+The models are in Docker's own storage, in a volume called `ollama_data`. Stopping the tool keeps them, so the next start is fast. The one command that deletes them is `docker compose -f docker-compose.hub.yml down -v`. Your work is not affected by it, and the models download again at the next start. See [Stopping and restarting](../data-and-backups/#stopping-and-restarting).
+
+### Common questions about the AI
+
+**Does Ollama send anything to the internet while I work?** No. It contacts Ollama's model library only to download the two models, at the first start.
+
+**Does it use my graphics card?** Not in the standard download: the models run on the processor. That works on any computer and is the reason it is slower than an online service. A group with a shared graphics-card server usually runs the models there and points the tool at it. See [Using a different AI provider](../steps/initialise/#using-a-different-ai-provider).
+
+**Can I use a different model with Ollama?** Yes. The **AI Configuration** panel lists the models your Ollama has, and you can choose among them. If you change the embedding model after a study has been initialised, run Initialise again with **Force re-run** ticked, because numbers made by two different embedding models cannot be compared.
+
+**Is anything learned from my data?** No. The models are fixed files. They do not learn from what you send them, and nothing you process is kept inside them.
+
+**The tool says the AI is not connected.** See [The AI connection](../troubleshooting/#the-ai-connection) in Troubleshooting.
 
 ## How the tool is checked
 

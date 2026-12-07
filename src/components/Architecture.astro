@@ -1,0 +1,148 @@
+---
+// The "how everything is connected" drawing on the About page.
+// Every number on an arrow is explained in the table under the drawing, so
+// the table is also the text version for people who cannot see the picture.
+---
+
+<div class="arch not-content" role="group" aria-label="Diagram: how the parts of the tool are connected" tabindex="0">
+  <svg viewBox="0 0 560 756" role="img" aria-labelledby="arch-title arch-desc">
+    <title id="arch-title">How the parts of the tool are connected</title>
+    <desc id="arch-desc">
+      Your web browser, on your computer, talks to two parts that run inside Docker: the pages on
+      port 8080 and the working part on port 8000. The working part asks Ollama, a third part
+      inside Docker, to run the AI models. The working part keeps your work in the
+      harmonisation-data folder, and Ollama keeps the AI models in a store managed by Docker. The
+      internet is used only for the first download and updates, for optional checks on GitHub, and
+      for another AI provider if you choose one.
+    </desc>
+
+    <defs>
+      <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="head" />
+      </marker>
+      <marker id="arch-arrow-quiet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="head quiet" />
+      </marker>
+    </defs>
+
+    <!-- Your computer -->
+    <rect class="zone" x="8" y="8" width="544" height="590" rx="14" />
+    <text class="zone-label" x="26" y="36">YOUR COMPUTER</text>
+
+    <rect class="box" x="40" y="50" width="480" height="64" rx="10" />
+    <text class="name" x="280" y="78">Your web browser</text>
+    <text class="sub" x="280" y="99">you open http://localhost:8080</text>
+
+    <!-- Docker -->
+    <rect class="zone inner" x="24" y="160" width="512" height="292" rx="12" />
+    <text class="zone-label" x="176" y="186">DOCKER · THREE CONTAINERS</text>
+
+    <rect class="box" x="40" y="200" width="220" height="84" rx="10" />
+    <text class="name" x="150" y="229">Pages</text>
+    <text class="sub" x="150" y="250">frontend · port 8080</text>
+    <text class="sub" x="150" y="269">draws what you see</text>
+
+    <rect class="box" x="300" y="200" width="220" height="84" rx="10" />
+    <text class="name" x="410" y="229">Working part</text>
+    <text class="sub" x="410" y="250">backend · port 8000</text>
+    <text class="sub" x="410" y="269">matching, saving, exports</text>
+
+    <rect class="box ai" x="40" y="340" width="220" height="96" rx="10" />
+    <text class="name" x="150" y="370">Ollama</text>
+    <text class="sub" x="150" y="391">runs the two AI models</text>
+    <text class="sub" x="150" y="410">port 11434 · inside Docker only</text>
+
+    <!-- Storage, on your disk -->
+    <rect class="box store" x="40" y="494" width="220" height="84" rx="10" />
+    <text class="name" x="150" y="523">AI model store</text>
+    <text class="sub" x="150" y="544">kept by Docker on your disk</text>
+    <text class="sub" x="150" y="563">about 2.3 GB</text>
+
+    <rect class="box store" x="300" y="494" width="220" height="84" rx="10" />
+    <text class="name" x="410" y="523">harmonisation-data</text>
+    <text class="sub" x="410" y="544">a folder beside the tool's file</text>
+    <text class="sub" x="410" y="563">uploads, mappings, audit trail</text>
+
+    <!-- Arrows inside your computer -->
+    <line class="wire" x1="150" y1="114" x2="150" y2="198" marker-end="url(#arch-arrow)" />
+    <line class="wire" x1="410" y1="114" x2="410" y2="198" marker-end="url(#arch-arrow)" />
+    <polyline class="wire" points="340,284 340,312 150,312 150,338" marker-end="url(#arch-arrow)" />
+    <line class="wire" x1="450" y1="284" x2="450" y2="492" marker-start="url(#arch-arrow)" marker-end="url(#arch-arrow)" />
+    <line class="wire" x1="150" y1="436" x2="150" y2="492" marker-start="url(#arch-arrow)" marker-end="url(#arch-arrow)" />
+
+    <!-- The internet -->
+    <text class="zone-label" x="10" y="744">THE INTERNET · ONLY FOR THESE THREE THINGS</text>
+
+    <rect class="box far" x="8" y="642" width="170" height="80" rx="10" />
+    <text class="name small" x="93" y="672">Download sites</text>
+    <text class="sub" x="93" y="694">first download,</text>
+    <text class="sub" x="93" y="711">updates</text>
+
+    <rect class="box far" x="195" y="642" width="170" height="80" rx="10" />
+    <text class="name small" x="280" y="672">GitHub</text>
+    <text class="sub" x="280" y="694">optional checks of</text>
+    <text class="sub" x="280" y="711">population terms</text>
+
+    <rect class="box far" x="382" y="642" width="170" height="80" rx="10" />
+    <text class="name small" x="467" y="672">Another AI provider</text>
+    <text class="sub" x="467" y="694">only if you</text>
+    <text class="sub" x="467" y="711">choose one</text>
+
+    <line class="wire quiet" x1="93" y1="598" x2="93" y2="640" marker-end="url(#arch-arrow-quiet)" />
+    <line class="wire quiet" x1="280" y1="598" x2="280" y2="640" marker-end="url(#arch-arrow-quiet)" />
+    <line class="wire quiet" x1="467" y1="598" x2="467" y2="640" marker-end="url(#arch-arrow-quiet)" />
+
+    <!-- Numbers on the arrows; the table under the drawing explains each one. -->
+    <g class="badge"><circle cx="150" cy="140" r="12" /><text x="150" y="145">1</text></g>
+    <g class="badge"><circle cx="410" cy="140" r="12" /><text x="410" y="145">2</text></g>
+    <g class="badge"><circle cx="245" cy="312" r="12" /><text x="245" y="317">3</text></g>
+    <g class="badge"><circle cx="150" cy="466" r="12" /><text x="150" y="471">4</text></g>
+    <g class="badge"><circle cx="450" cy="466" r="12" /><text x="450" y="471">5</text></g>
+    <g class="badge quiet"><circle cx="93" cy="617" r="11" /><text x="93" y="622">6</text></g>
+    <g class="badge quiet"><circle cx="280" cy="617" r="11" /><text x="280" y="622">7</text></g>
+    <g class="badge quiet"><circle cx="467" cy="617" r="11" /><text x="467" y="622">8</text></g>
+  </svg>
+</div>
+
+<style>
+  .arch {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 30rem;
+    max-width: 40rem;
+    height: auto;
+    margin-inline: auto;
+    font-family: var(--sl-font);
+  }
+  text { text-anchor: middle; fill: var(--sl-color-white); }
+  .zone-label {
+    text-anchor: start;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    fill: var(--sl-color-gray-3);
+  }
+  .name { font-size: 17px; font-weight: 600; }
+  .name.small { font-size: 15px; }
+  .sub { font-size: 13.5px; fill: var(--sl-color-gray-2); }
+
+  .zone { fill: var(--sl-color-gray-7); stroke: var(--sl-color-gray-5); stroke-width: 1.5; }
+  .zone.inner { fill: #fff; stroke: var(--sl-color-gray-4); stroke-dasharray: 6 5; }
+  .box { fill: #fff; stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+  .box.ai { stroke: var(--sl-color-accent); stroke-width: 2.5; fill: var(--sl-color-accent-low); }
+  .box.store { fill: #f1f7ec; stroke: #5a9e35; }
+  .box.far { stroke: var(--sl-color-gray-4); stroke-dasharray: 5 4; }
+
+  .wire { fill: none; stroke: var(--sl-color-accent); stroke-width: 2; }
+  .wire.quiet { stroke: var(--sl-color-gray-3); stroke-dasharray: 5 4; }
+  .head { fill: var(--sl-color-accent); }
+  .head.quiet { fill: var(--sl-color-gray-3); }
+
+  .badge circle { fill: var(--sl-color-accent); stroke: #fff; stroke-width: 2; }
+  .badge.quiet circle { fill: var(--sl-color-gray-3); }
+  .badge text { font-size: 13px; font-weight: 700; fill: #fff; }
+</style>
