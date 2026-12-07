@@ -211,14 +211,14 @@ Open **Map Studies**, choose `CH_SIB` in the **Study:** list, and type your name
 
 | Study variable | What it is | Line to choose in **Codebook match** | Codebook variable that line stands for | Transformation |
 |---|---|---|---|---|
-| `pt` | Patient ID, for example `FAKE2190` | **Patient Identifier** | `patient_id` | Set **Source type** and **Target type** to **string** (see below) |
+| `pt` | Patient ID, for example `FAKE2190` | **Patient Identifier** | `patient_id` | None |
 | `age` | Age in years, for example `64` | **Age-Years** | `age_enrolment` | None |
 | `wt` | Weight, for example `78.6` | **Body Weight** | `weight` | None |
 | `sbsmk` | Smoking status as a letter code: `F`, `S` or `N` | **Smoking Status** | `smoking_status` | Type **Categorical**, with the mapping below |
 
 The **Codebook match** list shows each codebook variable by its description and a score, for example `Patient Identifier — 81%`, not by its variable name. The scores on your computer may differ a little.
 
-For `pt`, click **Transformation** to open that section, and change both **Source type** and **Target type** from **float** to **string**. Leave **Expression:** empty. This step matters: `pt` holds text such as `FAKE2190`, and the two lists start on **float**, which means a number. If you leave them on float, the tool cannot turn the text into a number and the `patient_id` column in your download comes out empty, even though the report counts it as a success.
+`pt`, `age` and `wt` need no transformation: leave the **Transformation** section closed, and their values are copied into the codebook columns exactly as they are. That works for text such as `FAKE2190` as well as for numbers.
 
 For `sbsmk`, choose the type **Categorical** and enter this in the **Mapping:** box. It is a lookup table: the letter on the left of each colon is replaced by the word on the right.
 
@@ -252,7 +252,7 @@ Detail for this step: [Step 5: Download Results](../steps/download-results/).
 
    **You should see**
 
-   A card for `CH_SIB` with two buttons, both of them active: **Download CSV** and **Download ZIP**. A third button, **Download script**, is coming in a later version; if you see it, it is active too. Lower down there is an **Audit trail** card with a **Download audit log** button.
+   A card for `CH_SIB` with two buttons, both of them active: **Download CSV** and **Download ZIP**. A third button, **Download script**, is active too. Lower down there is an **Audit trail** card with a **Download audit log** button.
 
    </div>
 
@@ -276,9 +276,9 @@ Detail for this step: [Step 5: Download Results](../steps/download-results/).
 
    **You should see**
 
-   A table with 10 rows and four columns named after the codebook: `patient_id`, `smoking_status`, `age_enrolment` and `weight`. The first row reads `FAKE2190`, `Former`, `64.0`, `78.6`. Ages are written with `.0` on the end because the age column was left on the number type float. In `smoking_status`, the first three rows read `Former`, `Smoker` and `Never`. The other seven rows are empty in that column, because the sample data has no smoking code for those participants.
+   A table with 10 rows and four columns named after the codebook: `patient_id`, `smoking_status`, `age_enrolment` and `weight`. The first row reads `FAKE2190`, `Former`, `64`, `78.6`. In `smoking_status`, the first three rows read `Former`, `Smoker` and `Never`. The other seven rows are empty in that column, because the sample data has no smoking code for those participants.
 
-   If the `patient_id` column is empty, the types for `pt` were left on float. Go back to **Map Studies**, switch the status filter to **Successfully mapped**, pick `pt`, click **Reopen for edit**, set both types to **string** as described in Step 4, and submit again.
+   If the `patient_id` column is empty, your copy of the tool is older than the release of 7 December 2026, which fixed this. Update it as described under [Updating to the newest version](../install/#updating-to-the-newest-version) and download the ZIP again.
 
    Open `validation_report.txt` in the same folder. It lists the four variables, each with `success=10, errors=0`, and warns that `pt`, `age` and `wt` had no transformation and were copied through.
 
@@ -298,7 +298,7 @@ Detail for this step: [Step 5: Download Results](../steps/download-results/).
 
 </Steps>
 
-The **Download script** button is coming in a later version of the tool. Once your version has it and you have Python, you can also try it and run the script on `CH_SIB/example_data.csv` as if that were your full dataset. [Step 5](../steps/download-results/#run-the-script-on-your-full-dataset) explains how. Its output is the same table as the transformed CSV in the ZIP.
+If you have Python, you can also try the **Download script** button and run the script on `CH_SIB/example_data.csv` as if that were your full dataset. [Step 5](../steps/download-results/#run-the-script-on-your-full-dataset) explains how. Its output is the same table as the transformed CSV in the ZIP.
 
 ## Tidy up
 

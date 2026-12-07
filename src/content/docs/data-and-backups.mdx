@@ -394,38 +394,36 @@ A line `host_ip: 127.0.0.1` above each line that contains `published`.
 
 **If this goes wrong**
 
-If there is no `host_ip` line, or it says `0.0.0.0`, your file is an old one or the tool has been opened to the network. Download the file again and restart, as described under [Updating to the newest version](../install/#updating-to-the-newest-version).
+If there is no `host_ip` line, or it says `0.0.0.0`, your file is an old one, and it may have opened the tool to your network. Download the file again and restart, as described under [Updating to the newest version](../install/#updating-to-the-newest-version).
 
 </div>
 
-### Opening the tool to other computers on purpose
+### Working on the same mappings with colleagues
 
-**In the current version this does not give your colleagues a working tool.** Read this section before you try it.
+**The tool cannot be opened from other computers, and there is no setting that changes this.** It has no login, so anyone who could open it could read, change and delete everything in it.
 
-The tool has two settings for opening it to a network:
-
-| Setting | What it does | Example |
-|---|---|---|
-| `MHT_BIND_ADDRESS` | The address on which Docker opens the two ports. The default is `127.0.0.1` (this computer only). `0.0.0.0` means every network the computer is connected to | `0.0.0.0` |
-| `MHT_ALLOWED_HOSTS` | The names or addresses under which the working part of the tool (port 8000) accepts requests, separated by commas. Without this it refuses them with `Invalid host header` | `192.168.1.20,lab-pc.local` |
-
-They are set in a small text file called `.env`, placed in your `mht` folder next to `docker-compose.hub.yml`.
-
-**What happens if you set them, and why it is not useful yet.** We tested this on the current version:
-
-- A colleague who opens `http://<your computer's address>:8080` gets the tool's pages, but **the pages stay empty and nothing can be saved**. The pages are built to fetch their data from `localhost:8000`, and on your colleague's computer `localhost` means *their* computer, not yours.
-- Even if the pages could reach your computer, the tool refuses every upload, save and delete that comes from a page not opened under `localhost`, with the message `Cross-site request refused`. That is the protection described above, and it has no setting to relax it.
-- If your colleague types a name such as `lab-pc.local` and not a number address, the pages do not open at all. The browser shows `Blocked request. This host ("lab-pc.local") is not allowed.`
-- Meanwhile the working part of the tool on port 8000 **is** open to the network. Anyone on that network who knows how to send requests with a program, without a browser, can read and download your uploaded data, change mappings and delete everything, with no password.
-
-So opening the tool to a network today gives you the risk without the benefit. **Our advice: leave both settings alone.**
-
-**What to do when several people need to work on the same mappings.** Use one of these:
+Two ways to share the work do exist. Use one of these:
 
 - Work on one computer, in turns or side by side. Each person types their own name in the **Operator name (audit)** box on the Map Studies page before they save, so the audit trail shows who decided what.
 - Each person installs the tool on their own computer. Pass the work from one person to the next with a backup, as described under [Moving your work to another computer](#moving-your-work-to-another-computer). Only one person should be working on it at a time, because a restore replaces everything on the receiving computer.
 
-If you set these two settings in the past, close the tool again: stop it, delete the `.env` file (or the two lines in it), start it, and run the check from the section above to confirm that `host_ip` is back to `127.0.0.1`. Treat everyone who was on that network during that time as having had access to the data.
+Access for several people over a network is planned to come back together with logins. The <a href={`${REPO_URL}/issues`}>issue list</a> on GitHub tracks that work.
+
+### If you used the old network settings
+
+Versions before the release of 7 December 2026 had two settings, `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS`, that were meant to open the tool to a network. They were set in a small text file called `.env`, placed in the `mht` folder next to `docker-compose.hub.yml`. They have been removed, because they gave the risk without the benefit. We tested this on the version that still had them:
+
+- A colleague who opened `http://<your computer's address>:8080` got the tool's pages, but **the pages stayed empty and nothing could be saved**. The pages are built to fetch their data from `localhost:8000`, and on your colleague's computer `localhost` means *their* computer, not yours.
+- The tool refused every upload, save and delete that came from a page not opened under `localhost`, with the message `Cross-site request refused`.
+- Under a name such as `lab-pc.local` the pages did not open at all. The browser showed `Blocked request. This host ("lab-pc.local") is not allowed.`
+- Meanwhile the working part of the tool on port 8000 **was** open to the network. Anyone on that network who knew how to send requests with a program, without a browser, could read and download the uploaded data, change mappings and delete everything, with no password.
+
+**If you ever set either of them, do this now:**
+
+1. Download `docker-compose.hub.yml` again and restart, as described under [Updating to the newest version](../install/#updating-to-the-newest-version). The settings lived in that file. The new file ignores them, but **an old copy of the file still obeys them**, even with the newest version of the tool.
+2. Delete the two lines from the `.env` file, or delete the file if it holds nothing else. They no longer do anything.
+3. Run the check from [the section above](#check-that-your-copy-is-closed-to-the-network) and confirm that `host_ip` reads `127.0.0.1`.
+4. Treat everyone who was on that network during that time as having had access to the data.
 
 ## Stopping and restarting
 

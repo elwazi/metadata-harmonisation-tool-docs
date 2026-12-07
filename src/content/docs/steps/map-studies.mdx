@@ -210,7 +210,7 @@ If a line ends in **(used)**, another variable of this study is already mapped t
 
 5. Add a transformation, if the values need converting
 
-   See [Writing a transformation](#writing-a-transformation) below. Even when no calculation is needed, open this section once to check the **Target type**. This matters most for text columns.
+   See [Writing a transformation](#writing-a-transformation) below. When no calculation is needed you can skip this section: a variable with no transformation is copied into the codebook column exactly as it is, text included.
 
 6. Press Submit
 
@@ -278,7 +278,7 @@ In the formula, the letter `x` stands for the value in one row. The tool works t
 | **string** | Text, kept exactly as it is | Kampala |
 | **boolean** | True or false. Avoid it for coded data: any value that is not empty, including 0, is read as True. Use a Categorical mapping for yes/no codes | True |
 
-Both lists start on **float**. If a value cannot be read as the source type, for example the word `unknown` in a column you declared as float, the result for that row is left blank.
+Both lists start on **float**. They are used only when the **Expression:** box holds something. If a value cannot be read as the source type, for example the word `unknown` in a column you declared as float, the result for that row is left blank, and the download counts it as an error and names the variable in a warning.
 
 #### Worked example 1: change a unit
 
@@ -313,19 +313,23 @@ A value of 98.6 becomes about 37.0. The brackets make sure that 32 is taken away
 
 Most variables need no calculation. The value only has to be copied into the codebook column. You have two ways to do that:
 
-- Leave **Expression:** empty. The tool copies each value and writes it as the **Target type**.
-- Or write just `x` in **Expression:**. This does the same and has one advantage: you can use **Preview** to check the result.
+- Leave **Expression:** empty. The tool copies each value exactly as it is. The two type lists are not used, so you can leave them on **float**, even for text such as `Kampala` or a patient ID such as `FAKE2190`. This is the simplest way and it suits most variables.
+- Or write just `x` in **Expression:**. Now the tool reads each value as the **Source type** and writes it as the **Target type**. Use this when you want to change only the type, for example to cut decimals off with the target type integer. You can press **Preview** to check the result.
 
-In both cases, **set the Target type to fit the data**:
+If you write `x`, **set the two types to fit the data**:
 
-| The column holds | Set Target type to | With Expression `x`, also set Source type to |
+| The column holds | Set Target type to | Set Source type to |
 |---|---|---|
 | Numbers with decimals, such as 71.5 | float | float |
 | Whole numbers or numeric codes, such as 1, 2, 3 | integer | integer |
 | Text, such as `Kampala` or `A+`, or dates written as text | string | string |
 
-<Aside type="caution" title="Text columns: change the Target type to string">
-The Target type starts on **float**, a number. If you map a text column and leave it on float, the tool tries to turn words into numbers when it builds the download, fails, and leaves those cells **blank**. For every variable whose values are text, open **Transformation**, set **Target type** to **string**, and then submit. The safest habit is to write `x` as the expression and press **Preview**, so that you can see the values come through.
+<Aside type="caution" title="An expression on a text column needs the type string">
+As soon as the **Expression:** box holds anything, even just `x`, the types count. They start on **float**, a number. If the column holds text and you leave them on float, the tool cannot turn the words into numbers: those cells come out **blank** in the download, the report counts each one as an error, and a warning names the variable, for example `10 value(s) of pt could not be converted and were left empty (counted as errors).` Either clear the **Expression:** box, or set both types to **string**.
+</Aside>
+
+<Aside type="note" title="Older copies of the tool behaved differently">
+Before the release of 7 December 2026, a text column with no expression came out **empty** unless both types were set to string, and the report still called it a success. If that happens to you, update the tool as described under [Updating to the newest version](../../install/#updating-to-the-newest-version), then download your results again.
 </Aside>
 
 ### Categorical: a lookup table

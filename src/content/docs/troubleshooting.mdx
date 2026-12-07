@@ -109,7 +109,7 @@ Run the command in a second terminal window, inside your `mht` folder. The newes
 
 **Why.** The tool only answers requests addressed to `localhost`, `127.0.0.1` or `::1`. You reached it under another name or address, for example the computer's network name. This is a protection against malicious websites. The second line of the `Blocked request` message is written for the people who build the tool. You do not have a `vite.config.js` file and there is nothing for you to change in one.
 
-**What to do.** Use <a href={APP_URL}>{APP_URL}</a>. If you were trying to reach the tool from another computer: in the current version that does not work. An address made of numbers, such as `http://192.168.1.20:8080`, does open the pages, but they stay empty and nothing can be saved. The reasons, and what to do when several people need to work on the same mappings, are in [Your data and backups](../data-and-backups/#opening-the-tool-to-other-computers-on-purpose).
+**What to do.** Use <a href={APP_URL}>{APP_URL}</a>. If you were trying to reach the tool from another computer: that is not possible. The tool can be opened only from the computer it runs on, and there is no setting that changes this. What to do when several people need to work on the same mappings is in [Your data and backups](../data-and-backups/#working-on-the-same-mappings-with-colleagues).
 
 ## The AI connection
 
@@ -161,7 +161,7 @@ The message under the upload box tells you which rule the file broke. Find it in
 | The same message with *(found 'Variable Name' — names must match exactly, including capitalisation)* | The tool found a column that is nearly right and is showing you what it found | Rename that column to the exact name in the message |
 | *Study variables file is missing required column: 'variable_name'* | The study's variables file must have a column named exactly `variable_name`. A file with no header row gives this message too, because the tool reads the first row as the column names | Rename the column that holds your variable names, or add a first row with the column names |
 | *File exceeds 10 MB limit* or *Variables file exceeds 10 MB limit* | A codebook or a variables file may be at most 10 MB. These files list variables, not data, so a file this big is usually the wrong file | Check that you did not pick the data file. The data file belongs in the **Example Data CSV** box |
-| *Example data file exceeds 100 MB limit* | The example data may be at most 100 MB | Upload a sample of rows, not the whole dataset. A few hundred rows are enough for the AI to see what the values look like. The [transform script](../steps/download-results/#run-the-script-on-your-full-dataset), coming in a later version, is for the full dataset |
+| *Example data file exceeds 100 MB limit* | The example data may be at most 100 MB | Upload a sample of rows, not the whole dataset. A few hundred rows are enough for the AI to see what the values look like. The [transform script](../steps/download-results/#run-the-script-on-your-full-dataset) is for the full dataset |
 | *PDF exceeds 50 MB limit* | The context document may be at most 50 MB | Use a smaller PDF: keep the two or three most informative documents |
 | *Uploaded file is not a valid PDF (bad magic bytes)* | The file's name ends in `.pdf` but its content is not a PDF, for example a Word file that was renamed | Open the document in its own program and use **Save as PDF** or **Print to PDF** |
 | *Study title is empty after sanitisation* | The study name contained only characters the tool removes. Study names keep letters, digits, spaces, hyphens and underscores. Spaces become underscores | Type a name made of letters and digits, for example `ACE_Uganda` |
@@ -237,7 +237,7 @@ If the tool ran out of memory, the AI part may have been stopped by Docker. Look
 
 ### The transformed file has empty cells
 
-**Why.** A cell is left empty when its value could not be converted: a value that is not in your lookup table, or text where a number was expected. An empty cell in the input also stays empty.
+**Why.** A cell is left empty when its value could not be converted: a value that is not in your lookup table, or text where a number was expected because the variable has an expression and its types were left on float. An empty cell in the input also stays empty. If a whole text column is empty although you gave it no transformation, your copy of the tool is older than the release of 7 December 2026: update it as described under [Updating to the newest version](../install/#updating-to-the-newest-version).
 
 **What to do.** Open `validation_report.txt` in the ZIP. It has one line for each variable, for example `- sbsmk: success=10, errors=0`. A number other than 0 after `errors=` is the number of values that could not be converted. Go back to **Map Studies**, use **Reopen for edit** on that variable, correct the transformation, and check it with **Preview** before you save. In the preview, look at the transformed values themselves. A formula with a typing mistake in it does not produce a message there: every transformed value simply comes out empty.
 

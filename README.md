@@ -33,5 +33,7 @@ technical word the first time it appears. Detail is welcome: the reader has neve
 
 ## Publishing
 
-Not published yet. The site is built with [Astro Starlight](https://starlight.astro.build) and is
-meant for GitHub Pages under the `elwazi` organisation.
+The site is built with [Astro Starlight](https://starlight.astro.build) and published with GitHub
+Pages at https://elwazi.github.io/metadata-harmonisation-tool-docs/. Every push to `main` rebuilds
+and republishes it (`.github/workflows/publish.yml`). The scans in `security-scans.yml` run on the
+same push.

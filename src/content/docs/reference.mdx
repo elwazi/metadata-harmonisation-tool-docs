@@ -20,7 +20,7 @@ All of it lives in the tool's <a href={REPO_URL}>repository on GitHub</a>. A rep
 | <a href={`${REPO_URL}/blob/main/docs/development.md`}>docs/development.md</a> | The developer guide: the technology, the layout of the source code, building with Docker from source, running without Docker, and the branches |
 | <a href={`${REPO_URL}/blob/main/docs/api.md`}>docs/api.md</a> | The API overview: a table of the main addresses the backend answers |
 | <a href={`${REPO_URL}/blob/main/docs/audit-trail.md`}>docs/audit-trail.md</a> | What the audit trail records each time a mapping is saved, and the log of AfPO values that matched no ontology term |
-| <a href={`${REPO_URL}/blob/main/SECURITY.md`}>SECURITY.md</a> | The security and incident plan: how to report a security problem, what to do first in an incident, and how the tool protects your data. It is still marked as a draft, and the private contact address in it has not been filled in yet |
+| <a href={`${REPO_URL}/blob/main/SECURITY.md`}>SECURITY.md</a> | The security and incident plan: how to report a security problem, what to do first in an incident, and how the tool protects your data. |
 | <a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>CHANGELOG.md</a> | What changed in each version |
 | <a href={`${REPO_URL}/blob/main/ACCESS.md`}>ACCESS.md</a> | The access rules: which kinds of request may reach which data, and how the tool tells its own pages apart from other websites and other computers |
 
@@ -72,12 +72,12 @@ The main addresses are also listed in the "API overview" table in <a href={`${RE
 
 The tool has no user accounts and the API asks for no password. Anyone who can reach ports 8000 and 8080 can read, download, change and delete everything in the tool, including participant data.
 
-For that reason the tool listens on your own computer only by default. **Do not expose it beyond your own computer or a network you trust**, and never forward its ports to the internet. The protections that are in place, and why the settings `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS` do not yet give other computers a working tool, are explained in [Your data and backups](../data-and-backups/#who-can-reach-the-tool). The <a href={`${REPO_URL}/issues`}>issue list</a> on GitHub tracks the work on this gap.
+For that reason the tool listens on your own computer only, and it has no setting to open it to a network. **Never forward its ports to the internet or to another computer.** The protections that are in place, and what happened to the old settings `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS`, are explained in [Your data and backups](../data-and-backups/#who-can-reach-the-tool). The <a href={`${REPO_URL}/issues`}>issue list</a> on GitHub tracks the work on this gap.
 
 ## Reporting problems
 
 - Something does not work: see [Troubleshooting](../troubleshooting/), then open an <a href={`${REPO_URL}/issues`}>issue</a>. Never include participant data.
-- A security weakness: follow the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>. Do not open a public issue. The private way to do it is GitHub's own form: open the repository's **Security** tab and click **Report a vulnerability**. Only the maintainers can read what you send there. The policy file itself does not yet give a contact address.
+- A security weakness: follow the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>. Do not open a public issue. The private way to do it is GitHub's own form: open the repository's **Security** tab and click **Report a vulnerability**. Only the maintainers can read what you send there. You need a GitHub account.
 
 ## Licence
 
