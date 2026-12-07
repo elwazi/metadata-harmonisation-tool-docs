@@ -37,3 +37,7 @@ The site is built with [Astro Starlight](https://starlight.astro.build) and publ
 Pages at https://elwazi.github.io/metadata-harmonisation-tool-docs/. Every push to `main` rebuilds
 and republishes it (`.github/workflows/publish.yml`). The scans in `security-scans.yml` run on the
 same push.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
