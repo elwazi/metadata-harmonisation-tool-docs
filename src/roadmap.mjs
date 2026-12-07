@@ -1,5 +1,5 @@
-// The one list of stops on the red line. The home page, the strip across the
-// top of every page and the mobile menu are all drawn from it.
+// The one list of stops on the red line. The home page and the guide's menu
+// (left column on wide screens, header button on phones) are drawn from it.
 export const stops = [
   { slug: 'install', mark: 'GO', short: 'Install', title: 'Install and run', summary: 'Docker downloads the tool and starts it for you.' },
   { slug: 'prepare-files', mark: 'CSV', short: 'Prepare files', title: 'Prepare your files', summary: 'The step that takes most people the longest. Do it before you open the tool.' },

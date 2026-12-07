@@ -30,6 +30,7 @@ export default defineConfig({
       ],
       components: {
         Banner: './src/components/Banner.astro',
+        Sidebar: './src/components/Sidebar.astro',
         SocialIcons: './src/components/HeaderLinks.astro',
         ThemeProvider: './src/components/ThemeProvider.astro',
         ThemeSelect: './src/components/Empty.astro',

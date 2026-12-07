@@ -32,33 +32,30 @@
 
 }
 
-/* No left menu on wide screens: the list of stops replaces it.
-   On phones the same menu still opens from the button in the header. */
+/* The theme's own "On this page" bar is not used: the sections of the page
+   are listed in the guide's menu, under the page being read. */
+mobile-starlight-toc { display: none; }
+:root { --sl-mobile-toc-height: 0rem; }
+
+/* From tablet width up, the guide's menu is a column on the left (see
+   Banner.astro) and the text fills the rest of the window. On phones the same
+   menu opens from the button in the header (see Sidebar.astro). */
+:root { --mht-rail-width: 15rem; }
+@media (min-width: 72em) { :root { --mht-rail-width: 18rem; } }
 @media (min-width: 50em) {
   nav.sidebar { display: none; }
-  html[data-has-sidebar] { --sl-content-inline-start: 0rem; }
-  html[data-has-sidebar] .header { padding-inline-end: var(--sl-nav-pad-x); }
-}
-/* Wide screens: leave a column on the left for the list of stops (see Banner.astro). */
-:root { --mht-rail-width: 18rem; }
-@media (min-width: 72em) {
-  /* The menu sits at the left edge and the text fills the rest of the
-     window, so there is no empty band on either side. */
   html[data-has-sidebar] {
-    --mht-side: 0px;
-    --mht-text-start: var(--mht-rail-width);
-    --sl-content-width: 120rem;
-    --sl-content-pad-x: 3rem;
+    --sl-content-inline-start: 0rem;
+    --sl-content-pad-x: 2rem;
   }
-  html[data-has-sidebar] .main-frame {
-    padding-inline-start: var(--mht-text-start);
-    padding-inline-end: var(--mht-side);
-  }
-  /* The page's sections are in the left menu here, so the right-hand
-     "On this page" column is not shown. */
+  html[data-has-sidebar] .header { padding-inline-end: var(--sl-nav-pad-x); }
+  html[data-has-sidebar] .main-frame { padding-inline-start: var(--mht-rail-width); }
   html[data-has-sidebar] .main-pane { width: 100%; }
   html[data-has-sidebar] .right-sidebar-container { display: none; }
   html[data-has-sidebar] .main-pane .sl-container { margin-inline: auto; }
+}
+@media (min-width: 72em) {
+  html[data-has-sidebar] { --sl-content-pad-x: 3rem; }
 }
 
 .sl-markdown-content h2 {
@@ -130,6 +127,7 @@ h1#_top {
 /* Site name in the header: plain dark text, as in the design. */
 .site-title { color: var(--sl-color-white); font-size: 1.05rem; font-weight: 600; }
 .site-title img { height: 1.9rem; width: auto; }
+@media (max-width: 30em) { .site-title { font-size: 0.9rem; gap: 0.5rem; } }
 kbd {
   padding: 0.1em 0.4em;
   border: 1px solid var(--sl-color-gray-5);
@@ -142,7 +140,7 @@ kbd {
 
 /* Reading pages stay narrow for comfortable line length; the home page is wide. */
 html[data-has-sidebar] { --sl-content-width: 56rem; }
-@media (min-width: 72em) { html[data-has-sidebar] { --sl-content-width: 120rem; } }
+@media (min-width: 50em) { html[data-has-sidebar] { --sl-content-width: 120rem; } }
 /* Very wide windows: slightly larger text keeps the long lines readable. */
 @media (min-width: 100em) { html[data-has-sidebar] .sl-markdown-content { font-size: 1.125rem; } }
 html:not([data-has-sidebar]) { --sl-content-width: 72rem; }

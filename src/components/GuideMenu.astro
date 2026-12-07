@@ -1,0 +1,163 @@
+---
+// The one table of contents of the guide: the stops on the red line, then the
+// look-up pages. The page being read unfolds to show its sections.
+// Drawn twice from the same markup: in the left column on wide screens
+// (Banner.astro) and inside the menu that the header button opens on phones
+// (Sidebar.astro).
+import { stops, more } from '../roadmap.mjs';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { id, toc } = Astro.locals.starlightRoute;
+const current = stops.findIndex((s) => s.slug === id);
+const sections = (toc?.items ?? []).filter((h) => h.slug !== '_top');
+---
+
+<div class="guide-menu">
+  <p class="rail-title">The guide, in order</p>
+  <ol class="stops">
+    {stops.map((s, i) => (
+      <li class:list={{ current: i === current, done: current > -1 && i < current }}>
+        <a class="stop" href={`${base}/${s.slug}/`} aria-current={i === current ? 'page' : undefined}>
+          <span class="mark" aria-hidden="true">{s.mark}</span>
+          <span class="name">{s.short.replace(/^\d+\s/, '')}</span>
+        </a>
+        {i === current && sections.length > 0 && (
+          <ul class="subs">
+            {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ol>
+
+  <p class="rail-title second">Look things up</p>
+  <ul class="more">
+    {more.map((m) => (
+      <li class:list={{ current: m.slug === id }}>
+        <a class="page" href={`${base}/${m.slug}/`} aria-current={m.slug === id ? 'page' : undefined}>{m.title}</a>
+        {m.slug === id && sections.length > 0 && (
+          <ul class="subs">
+            {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  // Mark the section being read as the page scrolls, and close the phone menu
+  // when a section of the current page is chosen from it.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.guide-menu .subs a')];
+  if (links.length) {
+    const headOf = (a: HTMLAnchorElement) => document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    const heads = [...new Set(links.map(headOf).filter((h): h is HTMLElement => !!h))];
+    const update = () => {
+      let active: HTMLElement | undefined;
+      for (const h of heads) if (h.getBoundingClientRect().top < 140) active = h;
+      links.forEach((a) => a.classList.toggle('reading', !!active && headOf(a) === active));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+
+    const pane = document.getElementById('starlight__sidebar');
+    links.forEach((a) =>
+      a.addEventListener('click', () => {
+        if (pane?.matches(':popover-open')) pane.hidePopover();
+      }),
+    );
+  }
+</script>
+
+<style>
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  a { text-decoration: none; }
+
+  .rail-title {
+    margin: 0 0 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .rail-title.second {
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .stops > li {
+    position: relative;
+    padding-bottom: 1.1rem;
+  }
+  .stops > li:last-child { padding-bottom: 0; }
+  /* The line from one stop down to the next: red once you have passed it. */
+  .stops > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(1.125rem - 1px);
+    top: 2.25rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--mht-line-quiet);
+  }
+  .stops > li.done:not(:last-child)::after { background: var(--sl-color-accent); }
+  .stop {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--sl-color-gray-2);
+  }
+  .mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--mht-line-quiet);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--sl-color-gray-3);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  li.done .mark { border-color: var(--sl-color-accent); color: var(--sl-color-accent); }
+  li.current .mark {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent);
+    color: #fff;
+    box-shadow: 0 0 0 4px var(--sl-color-accent-low);
+  }
+  li.current > .stop,
+  li.current > .page { font-weight: 700; color: var(--sl-color-white); }
+  .stop:hover .name,
+  .page:hover { color: var(--sl-color-text-accent); text-decoration: underline; }
+  .stop:hover .mark { border-color: var(--sl-color-accent); }
+
+  /* The sections of the page being read. */
+  .subs {
+    margin: 0.6rem 0 0.35rem;
+    padding-inline-start: 3.1rem;
+  }
+  .more .subs { padding-inline-start: 0.85rem; border-inline-start: 2px solid var(--sl-color-hairline); }
+  .subs li + li { margin-top: 0.5rem; }
+  .subs a {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--sl-color-gray-3);
+  }
+  .subs a:hover { color: var(--sl-color-text-accent); }
+  .subs a.reading { color: var(--sl-color-text-accent); font-weight: 600; }
+
+  .more > li + li { margin-top: 0.8rem; }
+  .page {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--sl-color-gray-2);
+  }
+</style>
